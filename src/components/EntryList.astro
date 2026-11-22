@@ -1,0 +1,33 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/entries';
+
+interface Props {
+  entries: CollectionEntry<'articles'>[] | CollectionEntry<'projects'>[];
+  base: 'articles' | 'projects';
+}
+
+const { entries, base } = Astro.props;
+const href = (e: Props['entries'][number]) =>
+  ('url' in e.data && e.data.url) || `${import.meta.env.BASE_URL}${base}/${e.id}/`;
+---
+
+<ul class="entries">
+  {
+    entries.length === 0 ? (
+      <li class="entries__empty" lang="ko">아직 싹을 틔우는 중이에요.</li>
+    ) : (
+      entries.map((e) => (
+        <li>
+          <a href={href(e)}>
+            {e.data.title}
+            {e.data.draft && <span class="entries__draft"> draft</span>}
+          </a>
+          <time class="entries__meta" datetime={e.data.date.toISOString()}>
+            {formatDate(e.data.date)}
+          </time>
+        </li>
+      ))
+    )
+  }
+</ul>

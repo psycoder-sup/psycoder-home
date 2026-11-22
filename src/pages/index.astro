@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryList from '../components/EntryList.astro';
+import { published } from '../lib/entries';
+
+const articles = await published('articles');
+const projects = await published('projects');
+---
+
+<Base title="psycoder">
+  <main class="hero">
+    <div class="hero__copy">
+      <p class="eyebrow">psycoder.home</p>
+      <h1 class="name">psycoder</h1>
+      <p class="tagline" lang="ko">언젠가는 꽃 피는 날이 올 것이야.</p>
+
+      <section class="shelf">
+        <div class="tabs" role="tablist" aria-label="Writing and work">
+          <button class="tab" role="tab" id="tab-article" aria-controls="panel-article" aria-selected="true" type="button">
+            Article
+          </button>
+          <button
+            class="tab"
+            role="tab"
+            id="tab-project"
+            aria-controls="panel-project"
+            aria-selected="false"
+            tabindex="-1"
+            type="button"
+          >
+            Project
+          </button>
+        </div>
+        <div class="panel" role="tabpanel" id="panel-article" aria-labelledby="tab-article" tabindex="0">
+          <EntryList entries={articles} base="articles" />
+        </div>
+        <div class="panel" role="tabpanel" id="panel-project" aria-labelledby="tab-project" tabindex="0" hidden>
+          <EntryList entries={projects} base="projects" />
+        </div>
+      </section>
+
+      <nav class="links" aria-label="Links">
+        <a href="https://github.com/psycoder-sup">GitHub ↗</a>
+      </nav>
+    </div>
+    <figure class="hero__art">
+      <canvas
+        id="bloom"
+        role="img"
+        aria-label="Animated flower that sprouts from a seed and blooms, redrawn in shifting pixel, ASCII and halftone styles"
+      ></canvas>
+      <button id="replant" class="replant" type="button">↻ Replant</button>
+      <figcaption id="readout" aria-hidden="true"></figcaption>
+    </figure>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/main';
+</script>

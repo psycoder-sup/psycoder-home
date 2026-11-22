@@ -1,0 +1,48 @@
+---
+title: 인터랙티브 글 쓰는 법 (예시)
+date: 2026-11-16
+summary: 글마다 사진, 색, 레이아웃, 인터랙션을 다르게 넣는 방법. draft라서 배포되지 않는다.
+cover: ./cover.png
+coverAlt: 픽셀아트로 그린 흰 꽃
+accent: '#7bd88f'
+width: wide
+draft: true
+---
+
+import FlowerScrubber from './FlowerScrubber.astro';
+
+이 글은 예시입니다. `draft: true`라서 `pnpm dev`에서만 보이고 빌드 결과에는 들어가지 않아요.
+이 폴더(`src/content/articles/hello/`)를 복사해서 새 글을 시작하면 됩니다.
+
+## 글 하나 = 폴더 하나
+
+```
+src/content/articles/hello/
+  index.mdx              ← 이 글
+  cover.png              ← 맨 위 대표 사진
+  FlowerScrubber.astro   ← 이 글에서만 쓰는 인터랙션
+```
+
+폴더 이름이 주소가 돼요. 이 글은 `/articles/hello/`입니다.
+사진이나 컴포넌트가 필요 없는 짧은 글은 `my-post.md` 파일 하나로 써도 됩니다.
+
+## 글마다 다르게 할 수 있는 것
+
+맨 위 frontmatter에서 정해요.
+
+- `cover`: 대표 사진. 글 폴더 안의 파일을 `./cover.jpg`처럼 적으면 빌드할 때 크기별로 최적화돼요.
+- `accent`: 이 글의 강조색. 링크, 인용, 슬라이더 색이 바뀝니다. 이 글은 `#7bd88f`.
+- `width`: `prose`(기본, 좁은 읽기 폭) 또는 `wide`(사진과 인터랙션이 넓게, 본문은 읽기 좋은 폭 유지).
+
+> 언젠가는 꽃 피는 날이 올 것이야.
+
+## 인터랙션 넣기
+
+MDX에서는 컴포넌트를 import해서 본문 중간에 바로 넣을 수 있어요.
+아래 슬라이더를 움직이면 꽃의 한살이를 앞뒤로 볼 수 있고, 버튼으로 픽셀 스타일을 바꿀 수 있어요.
+
+<FlowerScrubber style="dither" />
+
+이 컴포넌트는 메인 화면의 꽃 애니메이션 코드를 그대로 가져다 쓰고, 이 글 페이지에서만 불러와집니다.
+React나 Svelte 컴포넌트를 쓰고 싶으면 통합을 추가한 뒤 `<Slider client:visible />`처럼 넣으면 돼요.
+`client:visible`은 화면에 보일 때 JS를 불러옵니다.

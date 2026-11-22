@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Base from './Base.astro';
+import { formatDate } from '../lib/entries';
+
+interface Props {
+  data: CollectionEntry<'articles'>['data'] & { url?: string };
+  /** Which home tab the back link returns to. */
+  back: 'article' | 'project';
+}
+
+const { data, back } = Astro.props;
+const { title, date, summary, cover, coverAlt, accent, width, url } = data;
+const home = import.meta.env.BASE_URL;
+---
+
+<Base title={`${title} — psycoder`} description={summary} lang="ko">
+  <main class:list={['entry', `entry--${width}`]} style={accent ? `--accent: ${accent}` : undefined}>
+    <a class="entry__back" href={`${home}#${back}`}>← psycoder</a>
+    <header class="entry__head">
+      <p class="eyebrow">{back}</p>
+      <h1 class="entry__title">{title}</h1>
+      <time class="entry__date" datetime={date.toISOString()}>{formatDate(date)}</time>
+      {url && <a class="entry__link" href={url}>{url.replace(/^https?:\/\//, '')} ↗</a>}
+    </header>
+    {
+      cover && (
+        <Image class="entry__cover" src={cover} alt={coverAlt ?? ''} widths={[640, 1024, 1600]} sizes="(max-width: 64rem) 100vw, 64rem" />
+      )
+    }
+    <article class="prose">
+      <slot />
+    </article>
+  </main>
+</Base>
