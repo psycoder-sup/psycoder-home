@@ -7,7 +7,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /** Page widths an entry can pick with `width:`. (Not `layout:`, which MDX reserves.) */
-export const WIDTHS = ['prose', 'wide'] as const;
+export const WIDTHS = ['prose', 'wide', 'full'] as const;
 
 const entry = ({ image }: SchemaContext) =>
   z.object({
@@ -22,7 +22,8 @@ const entry = ({ image }: SchemaContext) =>
       .string()
       .regex(/^#[0-9a-fA-F]{3,8}$/)
       .optional(),
-    /** `prose` is a narrow reading column; `wide` gives images and interactive pieces more room. */
+    /** `prose` is a narrow reading column; `wide` gives images and interactive pieces more room;
+     *  `full` hands the entry the whole page: no header, cover or column, just its own content. */
     width: z.enum(WIDTHS).default('prose'),
     /** Drafts show up in `pnpm dev` only. */
     draft: z.boolean().default(false),

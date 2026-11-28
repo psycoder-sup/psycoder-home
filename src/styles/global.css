@@ -32,9 +32,18 @@ body {
   padding: clamp(1rem, 4vw, 3.5rem);
 }
 
+/* The copy floats over the full-screen water. Clicks fall through to the canvas except on
+   the copy's own controls. */
 .hero__copy {
+  position: relative;
+  z-index: 1;
   align-self: end;
   padding-bottom: clamp(0rem, 4vh, 3rem);
+  pointer-events: none;
+}
+
+.hero__copy :is(.shelf, .links a) {
+  pointer-events: auto;
 }
 
 .eyebrow {
@@ -181,53 +190,35 @@ body {
 }
 
 .hero__art {
-  position: relative;
+  position: fixed;
+  inset: 0;
   margin: 0;
-  min-height: 0;
-  height: calc(100svh - 2 * clamp(1rem, 4vw, 3.5rem));
 }
 
-#bloom {
+/* A corner scrim keeps the copy readable where glints pass behind it. */
+.hero__art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 70% at 0% 100%, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.6) 45%, transparent 75%);
+  pointer-events: none;
+}
+
+#yunseul {
   display: block;
   width: 100%;
   height: 100%;
-  cursor: pointer;
-}
-
-.replant {
-  position: absolute;
-  left: 0;
-  bottom: -0.35rem;
-  padding: 0.35rem 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.replant:hover {
-  color: var(--fg);
-}
-
-.replant:focus-visible {
-  color: var(--fg);
-  outline: 1px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.replant[hidden] {
-  display: none;
+  cursor: crosshair;
+  /* Vertical swipes still scroll the page on touch screens. */
+  touch-action: pan-y;
 }
 
 #readout {
   position: absolute;
-  right: 0;
-  bottom: 0;
+  z-index: 1;
+  right: clamp(1rem, 4vw, 3.5rem);
+  bottom: clamp(1rem, 4vw, 3.5rem);
+  pointer-events: none;
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -238,14 +229,12 @@ body {
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-    gap: 1rem;
     padding: 1rem;
   }
 
-  .hero__art {
-    order: -1;
-    height: 62svh;
+  /* The copy spans the full width here, so the scrim covers the whole bottom. */
+  .hero__art::after {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.75) 40%, transparent 62%);
   }
 
   .hero__copy {

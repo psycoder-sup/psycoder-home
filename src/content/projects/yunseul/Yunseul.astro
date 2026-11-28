@@ -1,0 +1,88 @@
+---
+// The whole yunseul page: full-screen glittering water you can stir with the pointer, with
+// the copy floating over its bottom-left corner.
+const home = import.meta.env.BASE_URL;
+---
+
+<canvas
+  id="yunseul"
+  role="img"
+  aria-label="Sunlight glittering on rippling water below a low sun, drawn as a grid of flickering square pixels"
+></canvas>
+<main class="yunseul">
+  <p class="eyebrow">yunseul · 윤슬</p>
+  <h1 class="name">yunseul</h1>
+  <p class="tagline">햇빛이나 달빛에 비치어 반짝이는 잔물결.</p>
+  <p class="yunseul__hint">수면을 누르면 물결이 인다.</p>
+  <nav class="links" aria-label="Links">
+    <a href={`${home}#project`}>← psycoder</a>
+  </nav>
+</main>
+<p id="yunseul-readout" class="yunseul__readout" aria-hidden="true"></p>
+
+<script>
+  import { mountYunseul } from '../../../scripts/yunseul';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('#yunseul');
+  if (canvas) mountYunseul(canvas, document.querySelector('#yunseul-readout'));
+</script>
+
+<style>
+  #yunseul {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* The copy floats over the water. Clicks fall through to the canvas except on links, and
+     a corner scrim keeps the text readable over the glints. */
+  .yunseul {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: clamp(1rem, 4vw, 3.5rem);
+    padding-bottom: clamp(2rem, 10vh, 6rem);
+    background: radial-gradient(ellipse 70% 60% at 0% 100%, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.6) 45%, transparent 75%);
+    pointer-events: none;
+  }
+
+  .yunseul a {
+    pointer-events: auto;
+  }
+
+  .yunseul .tagline {
+    margin-bottom: 0.75rem;
+    color: var(--fg);
+  }
+
+  .yunseul__hint {
+    margin: 0 0 2rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .yunseul__readout {
+    position: fixed;
+    right: clamp(1rem, 4vw, 3.5rem);
+    bottom: clamp(1rem, 4vw, 3.5rem);
+    margin: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: pre;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .yunseul__hint {
+      display: none;
+    }
+  }
+</style>
