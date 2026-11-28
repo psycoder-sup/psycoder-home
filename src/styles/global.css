@@ -87,6 +87,11 @@ body {
   max-width: 32rem;
 }
 
+/* No tagline between them on the home page, so the shelf brings its own gap. */
+.name + .shelf {
+  margin-top: 2.5rem;
+}
+
 .tabs {
   display: flex;
   gap: 1.5rem;
@@ -130,6 +135,14 @@ body {
 
 .panel {
   padding-top: 1rem;
+}
+
+.panel__note {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
 }
 
 .entries {

@@ -12,7 +12,6 @@ const projects = await published('projects');
     <div class="hero__copy">
       <p class="eyebrow">psycoder.home</p>
       <h1 class="name">psycoder</h1>
-      <p class="tagline" lang="ko">여기에 올리는 글은 AI를 사용하지 않으려고 합니다.</p>
 
       <section class="shelf">
         <div class="tabs" role="tablist" aria-label="Writing and work">
@@ -32,9 +31,11 @@ const projects = await published('projects');
           </button>
         </div>
         <div class="panel" role="tabpanel" id="panel-article" aria-labelledby="tab-article" tabindex="0">
+          <p class="panel__note" lang="ko">여기에 올리는 글은 AI를 사용하지 않으려고 합니다.</p>
           <EntryList entries={articles} base="articles" />
         </div>
         <div class="panel" role="tabpanel" id="panel-project" aria-labelledby="tab-project" tabindex="0" hidden>
+          <p class="panel__note" lang="ko">AI를 활용해 만든 프로젝트입니다.</p>
           <EntryList entries={projects} base="projects" />
         </div>
       </section>
