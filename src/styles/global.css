@@ -76,6 +76,7 @@ body {
 .tagline {
   margin: 1.5rem 0 2rem;
   max-width: 28ch;
+  word-break: keep-all;
   font-size: clamp(0.95rem, 1.3vw, 1.1rem);
   line-height: 1.55;
   color: var(--muted);

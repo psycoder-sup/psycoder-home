@@ -1,0 +1,136 @@
+---
+// The whole bloom page: the flower that grows from a seed, blooms, withers and grows again,
+// with the copy beside it.
+const home = import.meta.env.BASE_URL;
+---
+
+<main class="bloom">
+  <div class="bloom__copy">
+    <p class="eyebrow">bloom · 꽃</p>
+    <h1 class="name">bloom</h1>
+    <p class="tagline">씨앗에서 싹이 트고, 피고, 시들고, 다시 자란다.</p>
+    <nav class="links" aria-label="Links">
+      <a href={`${home}#project`}>← psycoder</a>
+    </nav>
+  </div>
+  <figure class="bloom__art">
+    <canvas
+      id="bloom"
+      role="img"
+      aria-label="Animated flower that sprouts from a seed and blooms, redrawn in shifting pixel, ASCII and halftone styles"
+    ></canvas>
+    <button id="replant" class="bloom__replant" type="button">↻ Replant</button>
+    <figcaption id="bloom-readout" class="bloom__readout" aria-hidden="true"></figcaption>
+  </figure>
+</main>
+
+<script>
+  import { mountBloom } from '../../../scripts/bloom';
+  import { loadFrames } from '../../../scripts/frames';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('#bloom');
+  if (canvas) {
+    loadFrames()
+      .then((frames) =>
+        mountBloom(
+          canvas,
+          document.querySelector('#bloom-readout'),
+          document.querySelector<HTMLButtonElement>('#replant'),
+          frames,
+        ),
+      )
+      .catch((err) => console.error('Could not load flower frames', err));
+  }
+</script>
+
+<style>
+  .bloom {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 2rem;
+    padding: clamp(1rem, 4vw, 3.5rem);
+  }
+
+  .bloom__copy {
+    align-self: end;
+    padding-bottom: clamp(0rem, 4vh, 3rem);
+  }
+
+  .bloom .tagline {
+    word-break: keep-all;
+  }
+
+  .bloom__art {
+    position: relative;
+    margin: 0;
+    min-height: 0;
+    height: calc(100svh - 2 * clamp(1rem, 4vw, 3.5rem));
+  }
+
+  #bloom {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .bloom__replant {
+    position: absolute;
+    left: 0;
+    bottom: -0.35rem;
+    padding: 0.35rem 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .bloom__replant:hover {
+    color: var(--fg);
+  }
+
+  .bloom__replant:focus-visible {
+    color: var(--fg);
+    outline: 1px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .bloom__replant[hidden] {
+    display: none;
+  }
+
+  .bloom__readout {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: pre;
+  }
+
+  @media (max-width: 760px) {
+    .bloom {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .bloom__art {
+      order: -1;
+      height: 62svh;
+    }
+
+    .bloom__copy {
+      padding-bottom: 1.5rem;
+    }
+  }
+</style>
