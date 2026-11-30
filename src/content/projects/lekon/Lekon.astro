@@ -5,10 +5,11 @@ import icon from './icon.svg';
 
 const home = import.meta.env.BASE_URL;
 
-// Release assets carry the version in their names (Lekon-0.1.4.dmg), so there is no stable
-// direct-file link. The latest release page always lists the current disk image.
+// GitHub resolves releases/latest/download/<asset> to that file in the newest release,
+// so the buttons always fetch the current disk image without naming a version.
 const repo = 'https://github.com/psycoder-sup/Lekon';
-const download = `${repo}/releases/latest`;
+const releases = `${repo}/releases/latest`;
+const download = `${releases}/download/Lekon.dmg`;
 
 const features = [
   {
@@ -49,7 +50,9 @@ const features = [
       Mac용 GTD 앱. 떠오른 생각은 어디서든 받아 두고, 정리는 쓰던 AI 어시스턴트에게 맡기고, 오늘 할 일만 본다.
     </p>
     <a class="lekon__download" href={download}>macOS용 다운로드 ↓</a>
-    <p class="lekon__req">Apple silicon · macOS 14 이상 · <a href={repo}>MIT 오픈소스</a></p>
+    <p class="lekon__req">
+      Apple silicon · macOS 14 이상 · <a href={releases}>릴리스 노트</a> · <a href={repo}>MIT 오픈소스</a>
+    </p>
   </header>
 
   <section class="lekon__section" aria-labelledby="lekon-what">
@@ -92,7 +95,8 @@ const features = [
     <h2 id="lekon-download">다운로드</h2>
     <ol class="lekon__list">
       <li>
-        <a href={download}>릴리스 페이지</a>에서 최신 <code>Lekon-&lt;버전&gt;.dmg</code>를 받는다.
+        아래 버튼으로 최신 <code>Lekon.dmg</code>를 받는다. 변경 내역과 다른 파일(<code>.mcpb</code> 등)은
+        <a href={releases}>릴리스 페이지</a>에 있다.
       </li>
       <li>디스크 이미지를 열고 Lekon을 Applications로 끌어 놓는다.</li>
       <li>Applications에서 Lekon을 연다. 처음 한 번은 인터넷에서 받은 앱이라며 확인을 묻는다. 열기를 누르면 된다.</li>
