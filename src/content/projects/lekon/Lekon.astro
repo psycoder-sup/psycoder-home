@@ -1,0 +1,276 @@
+---
+// The Lekon page: what the app is and where to download it.
+import { Image } from 'astro:assets';
+import icon from './icon.svg';
+
+const home = import.meta.env.BASE_URL;
+
+// Release assets carry the version in their names (Lekon-0.1.3.dmg), so there is no stable
+// direct-file link. The latest release page always lists the current disk image.
+const download = 'https://github.com/psycoder-sup/lekon-releases/releases/latest';
+
+const features = [
+  {
+    title: '어디서든 캡처',
+    body: '어느 앱에서든 ⌘⇧L을 누르면 입력창이 뜬다. 적은 것은 모두 Inbox로 들어간다.',
+  },
+  {
+    title: '쓰던 어시스턴트로 정리',
+    body: 'MCP 서버가 앱 안에 들어 있다. Claude에게 “Inbox 정리해줘”라고 하면 Inbox를 읽고 다음 행동으로 바꿔 적는다. Claude Desktop은 설정에서 버튼 하나로 연결된다.',
+  },
+  {
+    title: 'Today',
+    body: '오늘까지 해야 하는 일(Must), 오늘 하기로 한 일(Committed), 지금 할 수 있는 일(Available). 무엇을 할지 한 화면에서 고른다.',
+  },
+  {
+    title: 'Suggestions',
+    body: '켜 두면 이미 설치해 둔 Claude Code가 새 항목마다 정리안을 제안한다. 내가 수락하기 전에는 아무것도 Inbox를 떠나지 않는다. 기본은 꺼져 있다.',
+  },
+  {
+    title: '노치와 Glance',
+    body: '노치에 오늘 남은 일과 다음 행동 개수가 뜬다. 노치의 해를 누르면 하루를 한눈에 보는 Glance 패널이 열린다.',
+  },
+  {
+    title: '내 Mac에만',
+    body: '데이터는 Mac 안의 SQLite 파일에 있다. 계정도 동기화도 없다.',
+  },
+];
+---
+
+<main class="lekon">
+  <a class="lekon__back" href={`${home}#project`}>← psycoder</a>
+
+  <header class="lekon__hero">
+    <Image class="lekon__icon" src={icon} alt="Lekon 앱 아이콘" width={112} height={112} />
+    <p class="eyebrow">project · macOS</p>
+    <h1 class="name">Lekon</h1>
+    <p class="tagline">
+      Mac용 GTD 앱. 떠오른 생각은 어디서든 받아 두고, 정리는 쓰던 AI 어시스턴트에게 맡기고, 오늘 할 일만 본다.
+    </p>
+    <a class="lekon__download" href={download}>macOS용 다운로드 ↓</a>
+    <p class="lekon__req">Apple silicon · macOS 14 이상</p>
+  </header>
+
+  <section class="lekon__section" aria-labelledby="lekon-what">
+    <h2 id="lekon-what">무엇을 하나</h2>
+    <p>
+      GTD는 보통 정리 단계에서 무너진다. “엄마 생일” 같은 메모를 실제 다음 행동으로 바꾸는 일이 귀찮아서 목록이 쌓이고, 결국 믿지 않게 된다.
+      Lekon은 이 단계를 대화로 옮긴다.
+    </p>
+    <ol class="lekon__loop">
+      <li><span>캡처</span>단축키나 연결된 어시스턴트로 적는다. 모두 Inbox로 간다.</li>
+      <li><span>정리</span>Mac에서 직접 하거나, 어시스턴트에게 “Inbox 정리해줘”라고 한다.</li>
+      <li><span>실행</span>Today가 “지금 뭘 하지”에 답한다.</li>
+    </ol>
+  </section>
+
+  <section class="lekon__section" aria-labelledby="lekon-features">
+    <h2 id="lekon-features">기능</h2>
+    <ul class="lekon__features">
+      {
+        features.map((f) => (
+          <li>
+            <h3>{f.title}</h3>
+            <p>{f.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="lekon__section" aria-labelledby="lekon-req">
+    <h2 id="lekon-req">필요한 것</h2>
+    <ul class="lekon__list">
+      <li>Apple silicon Mac, macOS 14 이상</li>
+      <li>어시스턴트 연결은 선택: Claude Desktop, Claude Code, 그 밖의 MCP 클라이언트</li>
+      <li>Suggestions도 선택: 로그인해 둔 Claude Code가 필요하다</li>
+    </ul>
+  </section>
+
+  <section class="lekon__section" aria-labelledby="lekon-download">
+    <h2 id="lekon-download">다운로드</h2>
+    <ol class="lekon__list">
+      <li>
+        <a href={download}>릴리스 페이지</a>에서 최신 <code>Lekon-&lt;버전&gt;.dmg</code>를 받는다.
+      </li>
+      <li>디스크 이미지를 열고 Lekon을 Applications로 끌어 놓는다.</li>
+      <li>Applications에서 Lekon을 연다. 처음 한 번은 인터넷에서 받은 앱이라며 확인을 묻는다. 열기를 누르면 된다.</li>
+    </ol>
+    <p>
+      Developer ID로 서명되고 Apple 공증을 받았다. 이후 업데이트는 <b>Lekon › Check for Updates…</b>로 앱이 알아서 받는다.
+    </p>
+    <a class="lekon__download" href={download}>macOS용 다운로드 ↓</a>
+  </section>
+</main>
+
+<style>
+  .lekon {
+    --accent: #d2713f;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 6vw, 4rem) clamp(1rem, 4vw, 2rem) 6rem;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .lekon__back {
+    display: inline-block;
+    margin-bottom: 3rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+
+  .lekon__back:hover,
+  .lekon__back:focus-visible {
+    color: var(--fg);
+  }
+
+  .lekon__hero {
+    padding-bottom: 3rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lekon__icon {
+    display: block;
+    width: clamp(4.5rem, 12vw, 7rem);
+    height: auto;
+    margin: 0 0 1.5rem -0.6rem;
+  }
+
+  .lekon .tagline {
+    max-width: 34ch;
+  }
+
+  .lekon__download {
+    display: inline-block;
+    padding: 0.8rem 1.25rem;
+    background: var(--accent);
+    color: #000;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: background 0.2s;
+  }
+
+  .lekon__download:hover {
+    background: #e08752;
+  }
+
+  .lekon__download:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .lekon__req {
+    margin: 0.9rem 0 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  .lekon__section {
+    padding: 2.5rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.95rem;
+    line-height: 1.85;
+  }
+
+  .lekon__section:last-child {
+    border-bottom: 0;
+  }
+
+  .lekon__section h2 {
+    margin: 0 0 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lekon__section p {
+    margin: 0 0 1.25rem;
+  }
+
+  .lekon__section a:not(.lekon__download) {
+    color: var(--fg);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .lekon__section code {
+    padding: 0.1em 0.35em;
+    background: #161616;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 0.88em;
+  }
+
+  .lekon__loop {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lekon__loop li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .lekon__loop span {
+    color: var(--accent);
+  }
+
+  .lekon__features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lekon__features h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .lekon__features h3::before {
+    content: '';
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-right: 0.6em;
+    background: var(--accent);
+    vertical-align: 0.12em;
+  }
+
+  .lekon__features p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .lekon__list {
+    margin: 0 0 1.25rem;
+    padding-left: 1.25rem;
+  }
+
+  .lekon__list li + li {
+    margin-top: 0.35rem;
+  }
+
+  @media (max-width: 760px) {
+    .lekon__features {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+</style>
