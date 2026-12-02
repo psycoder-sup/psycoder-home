@@ -1,7 +1,15 @@
 ---
-// The Lekon page: what the app is and where to download it.
+// The Lekon page: a todo app that plans with the AI agent you already use, and where to download it.
 import { Image } from 'astro:assets';
 import icon from './icon.svg';
+import mainDark from './shots/main-dark.png';
+import mainLight from './shots/main-light.png';
+import notchCollapsed from './shots/notch-collapsed.png';
+import notchExpanded from './shots/notch-expanded.png';
+import notchProject from './shots/notch-project.png';
+import glance from './shots/glance.png';
+import morning from './shots/morning.png';
+import capture from './shots/capture.png';
 
 const home = import.meta.env.BASE_URL;
 
@@ -11,30 +19,35 @@ const repo = 'https://github.com/psycoder-sup/Lekon';
 const releases = `${repo}/releases/latest`;
 const download = `${releases}/download/Lekon.dmg`;
 
-const features = [
+const agents = [
   {
-    title: '어디서든 캡처',
-    body: '어느 앱에서든 ⌘⇧L을 누르면 입력창이 뜬다. 적은 것은 모두 Inbox로 들어간다.',
+    name: 'Claude Code · Codex',
+    where: 'Mac에 설치해 둔 CLI',
+    body: '이미 로그인해 둔 에이전트를 Lekon이 그대로 불러 쓴다. 아침마다 오늘 할 일을 골라 주고, 새로 적은 항목을 어떻게 정리할지 제안한다.',
   },
   {
-    title: '쓰던 어시스턴트로 정리',
-    body: 'MCP 서버가 앱 안에 들어 있다. Claude에게 “Inbox 정리해줘”라고 하면 Inbox를 읽고 다음 행동으로 바꿔 적는다. Claude Desktop은 설정에서 버튼 하나로 연결된다.',
+    name: 'Claude Desktop',
+    where: 'MCP 커넥터',
+    body: '설정에서 버튼 하나로 연결된다. 대화하면서 할 일을 적고, 정리하고, 오늘 무엇을 할지 같이 정한다.',
+  },
+];
+
+const extras = [
+  {
+    title: '빠른 캡처',
+    body: '어느 앱에서든 ⌘⇧L. 떠오른 것을 한 줄 적고 Return을 누르면 Inbox로 들어간다.',
   },
   {
-    title: 'Today',
-    body: '오늘까지 해야 하는 일(Must), 오늘 하기로 한 일(Committed), 지금 할 수 있는 일(Available). 무엇을 할지 한 화면에서 고른다.',
+    title: '새 메인 창',
+    body: 'Today, 목록, 프로젝트를 한 창에서 본다. 라이트와 다크 모드를 시스템 설정에 맞춰 따라간다.',
   },
   {
-    title: 'Suggestions',
-    body: '켜 두면 이미 설치해 둔 Claude Code가 새 항목마다 정리안을 제안한다. 내가 수락하기 전에는 아무것도 Inbox를 떠나지 않는다. 기본은 꺼져 있다.',
-  },
-  {
-    title: '노치와 Glance',
-    body: '노치에 오늘 남은 일과 다음 행동 개수가 뜬다. 노치의 해를 누르면 하루를 한눈에 보는 Glance 패널이 열린다.',
+    title: 'Send Feedback',
+    body: '툴바의 버튼으로 앱 안에서 바로 피드백을 보낸다. 내 GitHub 계정(gh)으로 이슈가 열린다.',
   },
   {
     title: '내 Mac에만',
-    body: '데이터는 Mac 안의 SQLite 파일에 있다. 계정도 동기화도 없다.',
+    body: '할 일은 Mac 안의 SQLite 파일에 있다. 계정도 동기화도 없다.',
   },
 ];
 ---
@@ -46,33 +59,124 @@ const features = [
     <Image class="lekon__icon" src={icon} alt="Lekon 앱 아이콘" width={112} height={112} />
     <p class="eyebrow">project · macOS</p>
     <h1 class="name">Lekon</h1>
-    <p class="tagline">
-      Mac용 GTD 앱. 떠오른 생각은 어디서든 받아 두고, 정리는 쓰던 AI 어시스턴트에게 맡기고, 오늘 할 일만 본다.
+    <p class="tagline"><b>내</b> AI 에이전트와 함께 쓰는 Mac 할 일 관리 앱.</p>
+    <p class="lekon__lede">
+      쓰던 에이전트를 그대로 가져온다. Mac의 Claude Code나 Codex, MCP 커넥터로 연결한 Claude Desktop과 함께 하루를 계획한다.
+      AI 구독을 하나 더 하거나 API 키를 넣을 필요가 없다.
     </p>
     <a class="lekon__download" href={download}>macOS용 다운로드 ↓</a>
     <p class="lekon__req">
       Apple silicon · macOS 14 이상 · <a href={releases}>릴리스 노트</a> · <a href={repo}>MIT 오픈소스</a>
     </p>
+    <figure class="lekon__shot lekon__shot--hero">
+      <Image
+        src={mainDark}
+        alt="Lekon 메인 창(다크 모드). 왼쪽 사이드바에 Today, Inbox, Next actions와 프로젝트 목록이 있고, 오른쪽 Today 화면에 Must, Committed, Available 세 묶음으로 오늘 할 일이 나뉘어 있다."
+        widths={[450, 900]}
+        sizes="(max-width: 48rem) 100vw, 46rem"
+        loading="eager"
+      />
+    </figure>
   </header>
 
-  <section class="lekon__section" aria-labelledby="lekon-what">
-    <h2 id="lekon-what">무엇을 하나</h2>
+  <section class="lekon__section" aria-labelledby="lekon-agent">
+    <h2 id="lekon-agent">내 에이전트와 함께</h2>
     <p>
-      GTD는 보통 정리 단계에서 무너진다. “엄마 생일” 같은 메모를 실제 다음 행동으로 바꾸는 일이 귀찮아서 목록이 쌓이고, 결국 믿지 않게 된다.
-      Lekon은 이 단계를 대화로 옮긴다.
+      Lekon은 AI를 따로 들여오지 않는다. 내가 이미 쓰고 있고 로그인해 둔 에이전트와 일한다. 에이전트는 제안만 하고, 무엇을 할지는 내가 고른다.
+      내가 받아들이기 전에는 아무것도 바뀌지 않는다.
     </p>
-    <ol class="lekon__loop">
-      <li><span>캡처</span>단축키나 연결된 어시스턴트로 적는다. 모두 Inbox로 간다.</li>
-      <li><span>정리</span>Mac에서 직접 하거나, 어시스턴트에게 “Inbox 정리해줘”라고 한다.</li>
-      <li><span>실행</span>Today가 “지금 뭘 하지”에 답한다.</li>
-    </ol>
+    <ul class="lekon__agents">
+      {
+        agents.map((a) => (
+          <li>
+            <h3>{a.name}</h3>
+            <p class="lekon__where">{a.where}</p>
+            <p>{a.body}</p>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
-  <section class="lekon__section" aria-labelledby="lekon-features">
-    <h2 id="lekon-features">기능</h2>
+  <section class="lekon__section" aria-labelledby="lekon-morning">
+    <h2 id="lekon-morning">아침 창과 Glance</h2>
+    <div class="lekon__pair">
+      <div>
+        <h3>아침에 에이전트가 고른다</h3>
+        <p>
+          하루 첫 잠금 해제 때 아침 창이 열린다. 오늘 꼭 해야 하는 일 아래에 에이전트가 고른 몇 가지가 이유와 함께 놓인다.
+          <b>Add to Today</b>를 누른 것만 오늘 할 일이 된다. 고르는 건 나다.
+        </p>
+        <figure class="lekon__shot">
+          <Image
+            src={morning}
+            alt="Good morning 창. Must에 오늘 마감인 일 두 개가 있고, Worth doing today 아래에 에이전트가 고른 세 가지 할 일이 각각 고른 이유와 Skip, Add to Today 버튼과 함께 있다."
+            widths={[320, 640]}
+            sizes="(max-width: 760px) 100vw, 26rem"
+          />
+        </figure>
+      </div>
+      <div>
+        <h3>Glance</h3>
+        <p>노치의 해를 누르면 화면 오른쪽에 하루를 한눈에 보는 패널이 열린다. 오늘 남은 일, Inbox와 대기 중인 일, 다음에 할 일까지.</p>
+        <figure class="lekon__shot lekon__shot--narrow">
+          <Image
+            src={glance}
+            alt="Glance 패널. 위에 오늘 할 일 네 개와 진행률 링, 가운데에 Inbox, Waiting for, Projects, Someday 카드, 아래에 Up next 목록과 각 항목의 Today 버튼이 있다."
+            widths={[215, 430]}
+            sizes="(max-width: 760px) 70vw, 15rem"
+          />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="lekon__section" aria-labelledby="lekon-notch">
+    <h2 id="lekon-notch">노치</h2>
+    <p>
+      노치에 오늘 남은 일과 다음 할 일 개수가 뜬다. 펼치면 오늘 목록이 보이고, 프로젝트 칩을 누르면 그 프로젝트만 모아 본다.
+    </p>
+    <div class="lekon__notches">
+      <figure class="lekon__shot">
+        <Image src={notchCollapsed} alt="접힌 노치. 왼쪽에 해 아이콘, 오른쪽에 오늘 남은 일과 다음 할 일 개수 4/10이 있다." widths={[520]} sizes="(max-width: 48rem) 100vw, 46rem" />
+        <figcaption>접힌 노치: 오늘 4개, 다음 할 일 10개</figcaption>
+      </figure>
+      <div class="lekon__notch-pair">
+        <figure class="lekon__shot">
+          <Image
+            src={notchExpanded}
+            alt="펼친 노치. 위에 All과 프로젝트별 칩이 있고, 아래에 Must와 Committed로 나뉜 오늘 할 일 네 개가 있다."
+            widths={[260, 520]}
+            sizes="(max-width: 760px) 100vw, 23rem"
+          />
+          <figcaption>펼치면 오늘 할 일</figcaption>
+        </figure>
+        <figure class="lekon__shot">
+          <Image
+            src={notchProject}
+            alt="Kitchen renovation 칩을 고른 노치. 그 프로젝트의 오늘 할 일 하나와 다음 할 일 두 개, 대기 중인 일 개수가 보인다."
+            widths={[260, 520]}
+            sizes="(max-width: 760px) 100vw, 23rem"
+          />
+          <figcaption>프로젝트 하나에 집중</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="lekon__section" aria-labelledby="lekon-more">
+    <h2 id="lekon-more">그리고</h2>
+    <figure class="lekon__shot">
+      <Image
+        src={capture}
+        alt="빠른 캡처 입력창에 'Call the plumber about the leak tomorrow'가 적혀 있고, 아래에 Return은 Inbox로, esc는 닫기라는 안내가 있다."
+        widths={[340, 680]}
+        sizes="(max-width: 48rem) 100vw, 46rem"
+      />
+    </figure>
     <ul class="lekon__features">
       {
-        features.map((f) => (
+        extras.map((f) => (
           <li>
             <h3>{f.title}</h3>
             <p>{f.body}</p>
@@ -80,14 +184,23 @@ const features = [
         ))
       }
     </ul>
+    <figure class="lekon__shot">
+      <Image
+        src={mainLight}
+        alt="라이트 모드의 Lekon 메인 창. 다크 모드와 같은 Today 화면이 밝은 베이지 톤으로 보인다."
+        widths={[450, 900]}
+        sizes="(max-width: 48rem) 100vw, 46rem"
+      />
+      <figcaption>라이트 모드</figcaption>
+    </figure>
   </section>
 
   <section class="lekon__section" aria-labelledby="lekon-req">
     <h2 id="lekon-req">필요한 것</h2>
     <ul class="lekon__list">
       <li>Apple silicon Mac, macOS 14 이상</li>
-      <li>어시스턴트 연결은 선택: Claude Desktop, Claude Code, 그 밖의 MCP 클라이언트</li>
-      <li>Suggestions도 선택: 로그인해 둔 Claude Code가 필요하다</li>
+      <li>에이전트는 선택: Mac에 로그인해 둔 Claude Code나 Codex, 또는 Claude Desktop. 없어도 할 일 관리는 그대로 된다.</li>
+      <li>따로 낼 AI 구독이나 API 키는 없다. 에이전트는 내 요금제 안에서 돈다.</li>
     </ul>
   </section>
 
@@ -151,7 +264,7 @@ const features = [
   }
 
   .lekon .tagline {
-    max-width: 34ch;
+    max-width: 40ch;
   }
 
   .lekon__download {
@@ -290,7 +403,101 @@ const features = [
     margin-top: 0.35rem;
   }
 
+
+  .lekon__lede {
+    max-width: 40rem;
+    margin: 0 0 1.75rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .lekon__shot {
+    margin: 0 0 1.5rem;
+  }
+
+  .lekon__shot img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .lekon__shot--hero {
+    margin: 3rem 0 0;
+  }
+
+  .lekon__shot--narrow img {
+    max-width: 15rem;
+  }
+
+  .lekon__shot figcaption {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .lekon__section h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .lekon__agents {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lekon__agents li {
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+
+  .lekon__agents p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .lekon__agents .lekon__where {
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  .lekon__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+  .lekon__pair p {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.75;
+  }
+
+  .lekon__notch-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .lekon__features + .lekon__shot {
+    margin-top: 2.5rem;
+  }
+
   @media (max-width: 760px) {
+    .lekon__agents,
+    .lekon__pair,
+    .lekon__notch-pair,
     .lekon__features {
       grid-template-columns: 1fr;
       gap: 1.5rem;
