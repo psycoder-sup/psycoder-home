@@ -1,0 +1,108 @@
+---
+// Layout for Lekon Sync (beta)'s privacy policy and terms: the site's entry page, with an
+// effective date, a draft notice, and links between the two documents.
+import Base from './Base.astro';
+import { effective } from '../lib/lekon-policy';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Which document this is, so the other one is linked. */
+  doc: 'privacy' | 'terms';
+}
+
+const { title, description, doc } = Astro.props;
+const home = import.meta.env.BASE_URL;
+
+const other =
+  doc === 'privacy'
+    ? { href: `${home}lekon/terms`, label: '이용약관' }
+    : { href: `${home}lekon/privacy`, label: '개인정보 처리방침' };
+---
+
+<Base title={`${title} — Lekon`} description={description} lang="ko">
+  <main class="entry policy">
+    <a class="entry__back" href={`${home}projects/lekon`}>← Lekon</a>
+    <header class="entry__head">
+      <p class="eyebrow">lekon · sync (beta)</p>
+      <h1 class="entry__title">{title}</h1>
+      <p class="entry__date">
+        시행일 <time datetime={effective.iso}>{effective.label}</time> · 베타용 초안 ·
+        <a href={other.href}>{other.label}</a>
+      </p>
+    </header>
+    <p class="policy__draft">
+      이 문서는 Lekon 동기화 베타를 위한 <b>초안</b>입니다. 베타를 운영하면서 고칠 수 있고, 고치면 이 페이지에
+      시행일과 바뀐 내용을 함께 알립니다.
+    </p>
+    <article class="prose">
+      <slot />
+    </article>
+  </main>
+</Base>
+
+<style>
+  .policy .entry__date a {
+    color: var(--fg);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+  }
+
+  .policy__draft {
+    margin: 0 0 2.5rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    word-break: keep-all;
+  }
+
+  .policy__draft b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+
+  .policy :global(.prose table) {
+    width: 100%;
+    margin: 0 0 1.25rem;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .policy :global(.prose th),
+  .policy :global(.prose td) {
+    padding: 0.55rem 0.6rem;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .policy :global(.prose th) {
+    color: var(--muted);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .policy :global(.prose thead th) {
+    border-top: 0;
+  }
+
+  .policy :global(.prose li + li) {
+    margin-top: 0.35rem;
+  }
+
+  .policy :global(.prose strong) {
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  @media (max-width: 34rem) {
+    .policy :global(.prose th) {
+      white-space: normal;
+    }
+  }
+</style>

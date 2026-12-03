@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Lekon sign-in check (Cloudflare Turnstile).
+
+  The Lekon app opens this page in a web view just before it creates an account,
+  signs in, or deletes an account, and passes the token it gets back to Supabase
+  as `captchaToken`. It is plain HTML on purpose: no site layout, no analytics,
+  no other script. Its own logic is in turnstile.js next to it (same origin),
+  which loads Cloudflare's Turnstile script only when the page runs inside the
+  app. Headers (CSP, no framing, no caching) are set in /_headers.
+
+  The site key goes in turnstile.js (LEKON_TURNSTILE_SITE_KEY).
+  The message contract with the app is documented at the top of turnstile.js.
+-->
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Lekon 확인</title>
+    <link rel="stylesheet" href="/lekon/turnstile.css" />
+    <script src="/lekon/turnstile.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div id="widget" class="widget"></div>
+      <p id="outside" class="outside" hidden>
+        이 페이지는 Lekon 앱에서 열어 주세요.<br />
+        <span lang="en">Open this from Lekon.</span>
+      </p>
+    </main>
+  </body>
+</html>
