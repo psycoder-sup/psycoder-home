@@ -1,0 +1,58 @@
+/* Lekon sign-in check. Kept apart from the site's stylesheet: this page carries nothing else. */
+:root {
+  color-scheme: light dark;
+  --bg: #fff;
+  --fg: #1a1a1a;
+  --muted: #6b6b6b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1e1e1e;
+    --fg: #f2f2f2;
+    --muted: #9a9a9a;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+}
+
+main {
+  min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.status {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.status:empty {
+  display: none;
+}
+
+.widget {
+  width: 100%;
+  max-width: 400px;
+}
+
+.outside {
+  margin: 0;
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
