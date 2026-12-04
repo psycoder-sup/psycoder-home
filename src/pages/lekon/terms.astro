@@ -1,6 +1,6 @@
 ---
 import LekonPolicy from '../../layouts/LekonPolicy.astro';
-import { contact, effective } from '../../lib/lekon-policy';
+import { contact } from '../../lib/lekon-policy';
 
 const home = import.meta.env.BASE_URL;
 const mail = `mailto:${contact}`;
@@ -140,6 +140,6 @@ const mail = `mailto:${contact}`;
     질문, 계정 삭제 요청, 남용 신고는 <a href={mail}>{contact}</a>로 보내 주세요.
   </p>
   <ul>
-    <li>{effective.label}: 동기화 베타를 위한 초안 공개</li>
+    <li>2026년 12월 3일: 동기화 베타를 위한 초안 공개</li>
   </ul>
 </LekonPolicy>

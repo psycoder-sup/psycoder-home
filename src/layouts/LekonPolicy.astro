@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { title, description, doc } = Astro.props;
+const date = effective[doc];
 const home = import.meta.env.BASE_URL;
 
 const other =
@@ -27,7 +28,7 @@ const other =
       <p class="eyebrow">lekon · sync (beta)</p>
       <h1 class="entry__title">{title}</h1>
       <p class="entry__date">
-        시행일 <time datetime={effective.iso}>{effective.label}</time> · 베타용 초안 ·
+        시행일 <time datetime={date.iso}>{date.label}</time> · 베타용 초안 ·
         <a href={other.href}>{other.label}</a>
       </p>
     </header>
