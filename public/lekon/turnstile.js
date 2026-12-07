@@ -5,7 +5,7 @@
 // (Turnstile → Add widget, hostname psycoder.dev, mode Managed) and paste its
 // site key here. The secret key never goes in this repository: it goes only in
 // Supabase → Authentication → Bot and Abuse Protection.
-const LEKON_TURNSTILE_SITE_KEY = 'REPLACE_WITH_LEKON_TURNSTILE_SITE_KEY';
+const LEKON_TURNSTILE_SITE_KEY = '0x4AAAAAAGj5G-GjyYb0IySn';
 // ─────────────────────────────────────────────────────────────────────────────
 //
 // ─── Message contract with the app ───────────────────────────────────────────
