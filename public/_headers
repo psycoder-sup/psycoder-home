@@ -12,3 +12,15 @@
   Referrer-Policy: no-referrer
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
+
+# Lekon email confirmation landing: email-confirmed/index.html (served at
+# /lekon/email-confirmed/), its .js and .css. Supabase redirects here with the session or an
+# error in the URL fragment; the page's own script clears it and never uses the tokens. Only the
+# site's own files and its Google Fonts may load; no referrer, no caching, not indexed, not framed.
+/lekon/email-confirmed*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow

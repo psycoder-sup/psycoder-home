@@ -1,0 +1,23 @@
+/* Lekon email confirmation landing (/lekon/email-confirmed/). The page shows the confirmed
+   message unless email-confirmed.js marks <html data-confirm="error">. */
+.confirm__error {
+  display: none;
+}
+
+html[data-confirm='error'] .confirm__ok {
+  display: none;
+}
+
+html[data-confirm='error'] .confirm__error {
+  display: block;
+}
+
+.confirm b {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.confirm__en {
+  color: var(--muted);
+  font-size: 0.88rem;
+}

@@ -1,0 +1,60 @@
+---
+// Where Supabase sends people after they open Lekon's confirmation email (the project's Site URL).
+// The outcome arrives in the URL fragment; /lekon/email-confirmed.js reads only whether it is an
+// error, clears the fragment, and switches this page to the error message. See that file.
+// Its styles are a plain file (/lekon/email-confirmed.css) so the CSP needs no inline style.
+// Headers (CSP, no caching, no referrer, noindex, no framing) are set in public/_headers.
+import Base from '../../layouts/Base.astro';
+
+const home = import.meta.env.BASE_URL;
+---
+
+<Base
+  title="이메일 확인 — Lekon"
+  description="Lekon 계정의 이메일 확인 결과를 알려 주는 페이지입니다."
+  lang="ko"
+>
+  <link rel="stylesheet" href="/lekon/email-confirmed.css" />
+  <script is:inline src="/lekon/email-confirmed.js"></script>
+  <main class="entry confirm">
+    <a class="entry__back" href={`${home}projects/lekon`}>← Lekon</a>
+
+    <section class="confirm__ok" aria-labelledby="confirm-ok">
+      <header class="entry__head">
+        <p class="eyebrow">lekon · sync (beta)</p>
+        <h1 class="entry__title" id="confirm-ok">이메일이 확인되었습니다</h1>
+        <p class="entry__date" lang="en">Your email is confirmed.</p>
+      </header>
+      <div class="prose">
+        <p>
+          이제 Lekon으로 돌아가 <b>설정 → 계정 → 로그인</b>에서 가입한 이메일과 비밀번호로 로그인하세요. 이 창은 닫아도
+          됩니다.
+        </p>
+        <p class="confirm__en" lang="en">
+          Go back to Lekon and sign in from <b>Settings → Account → Sign In</b>. You can close this window.
+        </p>
+      </div>
+    </section>
+
+    <section class="confirm__error" aria-labelledby="confirm-error">
+      <header class="entry__head">
+        <p class="eyebrow">lekon · sync (beta)</p>
+        <h1 class="entry__title" id="confirm-error">확인 링크를 쓸 수 없습니다</h1>
+        <p class="entry__date" lang="en">This confirmation link has expired or was already used.</p>
+      </header>
+      <div class="prose">
+        <p>링크가 만료되었거나 이미 한 번 쓰인 링크입니다. 이미 확인을 마쳤을 수도 있습니다.</p>
+        <ol>
+          <li>Lekon으로 돌아가 <b>설정 → 계정 → 로그인</b>에서 로그인해 보세요.</li>
+          <li>
+            이메일이 아직 확인되지 않았다고 나오면, 그 화면에서 확인 메일을 다시 보내고 새로 받은 메일의 링크를 여세요.
+          </li>
+        </ol>
+        <p class="confirm__en" lang="en">
+          Go back to Lekon and try signing in from <b>Settings → Account → Sign In</b>. If it says your email isn't
+          confirmed yet, resend the email from there and open the link in the new one.
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>
