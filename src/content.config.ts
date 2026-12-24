@@ -40,6 +40,7 @@ const projects = defineCollection({
     entry(ctx).extend({
       /** Link the list entry straight here (repo, live site) instead of the project's own page. */
       url: z.url().optional(),
+      path: z.string().regex(/^\/[a-z0-9]+(?:-[a-z0-9]+)*\/$/).optional(),
     }),
 });
 

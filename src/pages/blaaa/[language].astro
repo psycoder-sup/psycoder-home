@@ -1,0 +1,15 @@
+---
+import BlaaaPage from '../../components/BlaaaPage.astro';
+import type { BlaaaLanguage } from '../../lib/blaaa-copy';
+
+export function getStaticPaths() {
+  return (['en', 'ko'] satisfies BlaaaLanguage[]).map((language) => ({
+    params: { language },
+    props: { language },
+  }));
+}
+
+const { language } = Astro.props;
+---
+
+<BlaaaPage language={language} />

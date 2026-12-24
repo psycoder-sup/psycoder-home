@@ -1,0 +1,403 @@
+---
+import { z } from 'astro/zod';
+import Base from '../layouts/Base.astro';
+import BlaaaDemo from './BlaaaDemo.astro';
+import { blaaaCopy, type BlaaaLanguage } from '../lib/blaaa-copy';
+import releaseRecord from '../data/blaaa-release.json';
+import publicRecord from '../data/blaaa-public.json';
+
+interface Props {
+  language: BlaaaLanguage;
+  detectLanguage?: boolean;
+}
+
+const { language, detectLanguage = false } = Astro.props;
+const copy = blaaaCopy[language];
+
+const release = z.object({
+  url: z.url({ protocol: /^https$/ }).refine((value) => {
+    const url = new URL(value);
+    return url.pathname.endsWith('.dmg') && !url.username && !url.password && !url.search && !url.hash;
+  }, 'Use a direct HTTPS disk image URL without credentials, a query, or a fragment.'),
+  version: z.string().trim().min(1),
+  minimumMacOS: z.string().regex(/^\d+(?:\.\d+){0,2}$/),
+  architectures: z.array(z.enum(['arm64', 'x86_64'])).nonempty(),
+  sha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
+}).nullable().parse(releaseRecord);
+
+const publicMetadata = z.object({
+  verifiedPrivacyUrl: z.url({ protocol: /^https$/ }).optional(),
+  verifiedSource: z.object({
+    url: z.url({ protocol: /^https$/, hostname: /^github\.com$/ }),
+    license: z.string().trim().min(1),
+  }).optional(),
+}).parse(publicRecord);
+const home = import.meta.env.BASE_URL;
+---
+
+<Base title={copy.title} description={copy.description} lang={language}>
+  <script define:vars={{ detectLanguage, home }}>
+    const preferenceKey = 'blaaa-language';
+    if (detectLanguage) {
+      let preferred;
+      try {
+        preferred = localStorage.getItem(preferenceKey);
+      } catch {}
+      if (preferred !== 'ko' && preferred !== 'en') {
+        preferred = /^ko(?:-|$)/i.test(navigator.language) ? 'ko' : 'en';
+      }
+      if (preferred === 'ko') {
+        location.replace(`${home}blaaa/ko/${location.search}${location.hash}`);
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const choice = event.target instanceof Element && event.target.closest('[data-blaaa-language]');
+      if (!choice) return;
+      try {
+        localStorage.setItem(preferenceKey, choice.getAttribute('hreflang'));
+      } catch {}
+    });
+  </script>
+  <main class="blaaa">
+    <div class="page-nav">
+      <nav class="project-nav" aria-label={copy.projectNav}>
+        <a href={`${home}#project`}><span aria-hidden="true">←</span> psycoder</a>
+      </nav>
+      <nav class="language-nav" aria-label={copy.languageNav}>
+        <a href={`${home}blaaa/en/`} lang="en" hreflang="en" aria-current={language === 'en' ? 'page' : undefined} data-blaaa-language>English</a>
+        <a href={`${home}blaaa/ko/`} lang="ko" hreflang="ko" aria-current={language === 'ko' ? 'page' : undefined} data-blaaa-language>한국어</a>
+      </nav>
+    </div>
+
+    <header class="intro">
+      <div class="intro-copy">
+        <p class="wordmark">Blaaa <span>{copy.platform}</span></p>
+        <h1>{copy.headline}</h1>
+        <p class="lede">{copy.lede}</p>
+        <div class="actions">
+          {release ? (
+            <a class="cta primary" href={release.url} rel="noreferrer" download>{copy.download}</a>
+          ) : (
+            <span class="cta pending">{copy.comingSoon}</span>
+          )}
+          <button
+            class="cta secondary"
+            type="button"
+            aria-controls="blaaa-demo"
+            data-demo-toggle
+            data-pause={copy.pause}
+            data-resume={copy.resume}
+            data-play={copy.play}
+            disabled
+          >
+            <span class="play-icon" aria-hidden="true"></span><span data-demo-label>{copy.watch}</span>
+          </button>
+          <button class="cta demo-hold" type="button" aria-controls="blaaa-demo" aria-describedby="demo-help" data-demo-hold disabled>
+            {copy.hold}
+          </button>
+        </div>
+        <p class="demo-help" id="demo-help"><span class="demo-keyboard">{copy.demoKeyboard}</span><span class="demo-touch">{copy.demoTouch}</span></p>
+        <p class="requirements">{copy.requirements}</p>
+      </div>
+      <BlaaaDemo {...copy.demo} />
+    </header>
+
+    <section class="how section" aria-labelledby="how-title">
+      <h2 id="how-title">{copy.how}</h2>
+      <ol class="steps">
+        {copy.steps.map(([title, description]) => (
+          <li><h3>{title}</h3><p>{description}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="features section" aria-label={copy.featuresLabel}>
+      {copy.features.map(([title, description], index) => (
+        <div class="feature"><h2>{title}</h2><div><p>{description}</p>{index === 2 && <p class="engine-note">{copy.engineNote}</p>}</div></div>
+      ))}
+    </section>
+
+    <section class="privacy section" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">{copy.privacyTitle}</h2>
+      <div class="privacy-details">
+        {copy.privacyDetails.map(([question, answer]) => (
+          <div><h3>{question}</h3><p>{answer}</p></div>
+        ))}
+        <p><a href={`${home}blaaa/notices/1.0.2-15/`}>{copy.thirdPartyNotices}</a></p>
+        {publicMetadata.verifiedPrivacyUrl && <a href={publicMetadata.verifiedPrivacyUrl}>{copy.privacyLink}</a>}
+      </div>
+    </section>
+
+    {publicMetadata.verifiedSource && (
+      <section class="features section">
+        <div class="feature">
+          <h2>{copy.source[0]}</h2>
+          <p>{copy.source[1]} <a href={publicMetadata.verifiedSource.url}>{copy.source[2]}</a></p>
+        </div>
+      </section>
+    )}
+
+    <section class="faq section" aria-labelledby="faq-title">
+      <h2 id="faq-title">{copy.faqLabel}</h2>
+      <div>
+        {copy.faq.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            {[answer].flat().map((paragraph) => <p>{paragraph}</p>)}
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <section class="closing section" aria-labelledby="closing-title">
+      <h2 id="closing-title">{copy.closing}</h2>
+      {release ? (
+        <a class="cta primary" href={release.url} rel="noreferrer" download>{copy.download}</a>
+      ) : (
+        <span class="cta pending">{copy.comingSoon}</span>
+      )}
+    </section>
+  </main>
+</Base>
+
+<style>
+  .blaaa {
+    --accent: #c8d3ff;
+    --quiet: #aab4c3;
+    --divider: #303746;
+    --panel: #151a28;
+    --page: #101319;
+    min-height: 100svh;
+    padding: 0 max(1.25rem, calc((100% - 74rem) / 2));
+    background: var(--page);
+    color: #f3f5fc;
+    font-family: system-ui, -apple-system, sans-serif;
+    word-break: keep-all;
+  }
+
+  .page-nav, .language-nav, .actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .page-nav {
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    min-height: 4.5rem;
+    border-bottom: 1px solid var(--divider);
+    font: 0.85rem var(--mono);
+  }
+
+  .language-nav { gap: 1rem; }
+  .page-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    color: var(--quiet);
+    text-decoration: none;
+  }
+
+  .page-nav a:hover,
+  .language-nav a[aria-current] {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.28em;
+  }
+
+  .blaaa :is(a, button, summary):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+    align-items: center;
+    gap: clamp(2rem, 4.5vw, 4.5rem);
+    padding-block: clamp(2.9rem, 7.4vw, 7.5rem);
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0 0 1.2rem;
+    color: var(--accent);
+    font: 900 2.25rem/1 var(--dot);
+  }
+
+  .wordmark span { color: var(--quiet); font: 0.8rem var(--mono); }
+
+  h1, h2, h3, p { margin: 0; }
+
+  h1 {
+    max-width: 15ch;
+    font-size: clamp(2.6rem, 5.5vw, 5rem);
+    font-weight: 720;
+    line-height: 1.02;
+    letter-spacing: -0.052em;
+    text-wrap: balance;
+  }
+
+  :global(html[lang="ko"]) h1 {
+    font-size: clamp(2.45rem, 5.15vw, 4.65rem);
+    letter-spacing: -0.07em;
+    line-height: 1.12;
+  }
+
+  .lede {
+    max-width: 30rem;
+    margin-block: 1.35rem 1.65rem;
+    color: var(--quiet);
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.7;
+  }
+
+  .actions { gap: 0.65rem; }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 3rem;
+    padding: 0.6rem 1.05rem;
+    border: 1px solid var(--divider);
+    border-radius: 0.7rem;
+    font-weight: 650;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .pending { background: #242837; color: #d2dbed; }
+  .primary { background: var(--accent); color: var(--page); }
+  .secondary {
+    inline-size: 9.25rem;
+    justify-content: center;
+    padding-inline: 0.65rem;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .secondary:disabled { cursor: default; }
+  .secondary:hover { background: var(--panel); text-decoration: underline; }
+
+  .demo-hold {
+    justify-content: center;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .demo-hold[aria-pressed="true"] { background: var(--panel); }
+  .demo-hold:disabled { cursor: default; }
+  .demo-help { margin-top: 0.65rem; color: var(--quiet); font-size: 0.82rem; line-height: 1.55; }
+  .demo-touch { display: none; }
+
+  @media (pointer: coarse) {
+    .demo-keyboard { display: none; }
+    .demo-touch { display: inline; }
+  }
+
+  .play-icon {
+    width: 0;
+    height: 0;
+    border-block: 0.34em solid transparent;
+    border-inline-start: 0.54em solid currentColor;
+  }
+
+  [data-playing] .play-icon {
+    width: 0.54em;
+    height: 0.68em;
+    border: 0;
+    border-inline: 2px solid currentColor;
+  }
+
+  .requirements { margin-top: 0.85rem; color: var(--quiet); font-size: 0.82rem; line-height: 1.55; }
+
+  .section { padding-block: clamp(2.3rem, 5vw, 4rem); border-top: 1px solid var(--divider); }
+  h2 { font-size: clamp(1.4rem, 2.8vw, 2.2rem); line-height: 1.15; letter-spacing: -0.035em; }
+  h3 { font-size: 1.15rem; letter-spacing: -0.02em; }
+  .section p { color: var(--quiet); line-height: 1.65; }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem 2rem;
+    padding: 0;
+    margin: 1.65rem 0 0;
+    list-style: none;
+  }
+
+  .steps li {
+    border-inline-start: 1px solid var(--divider);
+    padding-inline-start: 1rem;
+  }
+
+  .steps h3 { color: var(--accent); margin-bottom: 0.45rem; }
+
+  .feature, .privacy, .faq {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+    gap: 0.6rem 2.2rem;
+  }
+
+  .feature { padding-block: 1rem; }
+  .feature + .feature { border-top: 1px solid var(--divider); }
+  .feature h2 { font-size: 1.25rem; }
+  .feature a, .privacy a { color: var(--accent); }
+  .engine-note { margin-top: 0.4rem; font-size: 0.88rem; }
+
+  .privacy-details {
+    display: grid;
+    gap: 1.35rem;
+    max-width: 67ch;
+  }
+  .privacy h3 { margin-bottom: 0.35rem; }
+
+  .faq details { border-bottom: 1px solid var(--divider); }
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    min-height: 3.25rem;
+    padding-block: 0.65rem;
+    cursor: pointer;
+    font-weight: 650;
+    list-style: none;
+  }
+
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--accent); }
+  .faq details[open] summary::after { content: '−'; }
+  .faq details p { padding-bottom: 1rem; }
+
+  .closing {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: clamp(3rem, 7vw, 6.5rem);
+  }
+
+  @media (max-width: 56rem) {
+    .intro { grid-template-columns: 1fr; }
+    h1 { font-size: clamp(2.5rem, 8.2vw, 4.6rem); }
+    :global(html[lang="ko"]) h1 { font-size: clamp(2.35rem, 8vw, 4.3rem); }
+  }
+
+  @media (max-width: 39rem) {
+    .steps, .feature, .privacy, .faq { grid-template-columns: minmax(0, 1fr); }
+    .privacy, .faq { gap: 1rem; }
+  }
+</style>

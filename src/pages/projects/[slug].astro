@@ -5,7 +5,9 @@ import { published } from '../../lib/entries';
 
 export async function getStaticPaths() {
   const entries = await published('projects');
-  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  return entries
+    .filter((entry) => !entry.data.path)
+    .map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;

@@ -1,0 +1,9 @@
+{
+  "url": "https://psycoder.dev/blaaa/downloads/1.0.2-15/Blaaa-1.0.2-15-macos-arm64.dmg",
+  "version": "1.0.2",
+  "minimumMacOS": "27.0",
+  "architectures": [
+    "arm64"
+  ],
+  "sha256": "30879e4604e002c044a1dbf9d6a147e368ce56a6cada926757e1381221d92cc5"
+}
