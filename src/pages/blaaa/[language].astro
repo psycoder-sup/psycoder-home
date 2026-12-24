@@ -1,9 +1,9 @@
 ---
-import BlaaaPage from '../../components/BlaaaPage.astro';
-import type { BlaaaLanguage } from '../../lib/blaaa-copy';
+import BlaaaStory from '../../components/BlaaaStory.astro';
+import { storyLanguages } from '../../lib/blaaa-story';
 
 export function getStaticPaths() {
-  return (['en', 'ko'] satisfies BlaaaLanguage[]).map((language) => ({
+  return storyLanguages.map((language) => ({
     params: { language },
     props: { language },
   }));
@@ -12,4 +12,4 @@ export function getStaticPaths() {
 const { language } = Astro.props;
 ---
 
-<BlaaaPage language={language} />
+<BlaaaStory language={language} />

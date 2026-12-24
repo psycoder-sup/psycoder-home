@@ -1,0 +1,161 @@
+---
+import { blaaaCopy, type BlaaaLanguage } from '../lib/blaaa-copy';
+import { chapterNames, storyCopy, storyLanguages } from '../lib/blaaa-story';
+import release from '../data/blaaa-release.json';
+import publicMetadata from '../data/blaaa-public.json';
+import '../styles/blaaa-story.css';
+
+interface Props {
+  language: BlaaaLanguage;
+  detectLanguage?: boolean;
+}
+
+const { language, detectLanguage = false } = Astro.props;
+const copy = blaaaCopy[language];
+const home = import.meta.env.BASE_URL;
+const storyPath = `${home}blaaa/`;
+const story = storyCopy[language];
+const firstExample = story.examples[0].lines.join(' ');
+const notice = 'https://psycoder.dev/blaaa/notices/1.0.2-15/';
+const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string };
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={copy.description} />
+    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#000000" />
+    <title>{copy.title}</title>
+  </head>
+  <body data-blaaa-story data-detect-language={detectLanguage ? '' : undefined}
+    data-correction={JSON.stringify(story.correction)} data-envelope={JSON.stringify(copy.demo.envelope)}>
+    <a class="story-skip" href="#download">{story.skip}</a>
+    <header class="story-header">
+      <a href={`${home}#project`} class="story-brand" aria-label={copy.projectNav}>Blaaa.</a>
+      <nav aria-label={copy.languageNav}>
+        {storyLanguages.map((lang) => (
+          <a href={`${storyPath}${lang}/`} lang={lang} hreflang={lang}
+            aria-current={language === lang ? 'page' : undefined}>{lang === 'en' ? 'English' : '한국어'}</a>
+        ))}
+      </nav>
+      <a class="story-button story-header-download" href={release.url} download>{copy.download}</a>
+    </header>
+
+    <main>
+      <div class="story-grid">
+        <div class="story-stage" aria-hidden="true">
+          <div class="story-art">
+            <canvas data-world></canvas>
+            <div class="story-film">
+              <div class="story-preview" data-preview><span data-transcript></span></div>
+              <div class="story-editor" data-editor>
+                <span class="story-example-label" data-example-label></span>
+                <p><span data-inserted>{firstExample}</span><i class="story-caret"></i></p>
+              </div>
+              <div class="story-dictionary-panel story-dictionary-film" data-dictionary>
+                <span>{story.dictionary[0]}</span>
+                <div><span>{story.dictionary[1]}</span><span aria-hidden="true">→</span><strong>{story.dictionary[2]}</strong></div>
+              </div>
+              <div class="story-engines-visual" data-engines><span>Apple</span><span>Nano</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-track">
+          {chapterNames.map((name, index) => (
+            <section id={name} class:list={['story-chapter', `story-${name}`]} data-chapter aria-labelledby={`heading-${name}`}>
+              <div class="story-frame">
+                <div class="story-copy">
+                  {name === 'intro' ? (
+                    <>
+                      <h1 id="heading-intro">Blaaa.</h1>
+                      <p class="story-line">{story.headlines[0].map((line, i) => <span>{line}{i === 0 && ' '}</span>)}</p>
+                    </>
+                  ) : (
+                    <h2 id={`heading-${name}`} class="story-line">{story.headlines[index].map((line, i, lines) => <span>{line}{i < lines.length - 1 && ' '}</span>)}</h2>
+                  )}
+                </div>
+
+                {(['intro', 'voice', 'focus', 'release', 'download'] as const).some((chapter) => chapter === name) && (
+                  <div class="story-static story-static-voice" aria-hidden="true">
+                    {name === 'focus' && <div class="story-static-transcript">{firstExample}</div>}
+                    {name !== 'release' && (
+                      <div class="story-pill">{Array.from({ length: 7 }, (_, i) => <i style={`--lane:${4 - Math.abs(i - 3)}`}></i>)}</div>
+                    )}
+                    {name === 'release' && <><kbd>⌥ Option</kbd><div class="story-static-transcript">{firstExample}<i class="story-caret"></i></div></>}
+                  </div>
+                )}
+
+                {name === 'examples' && (
+                  <>
+                    <div class="story-example-list" id="story-examples" data-examples>
+                      {story.examples.map(({ label, lines }) => (
+                        <div class="story-example" data-example>
+                          <p>{label}</p>
+                          <p class="story-line">{lines.map((line, i) => <span>{line}{i < lines.length - 1 && ' '}</span>)}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <div class="story-example-controls" data-example-controls hidden>
+                      <button type="button" data-previous aria-label={story.previous} aria-controls="story-examples">←</button>
+                      <button type="button" data-next aria-label={story.next} aria-controls="story-examples">→</button>
+                      <span class="story-sr" role="status" data-example-status></span>
+                    </div>
+                  </>
+                )}
+
+                {name === 'dictionary' && (
+                  <div class="story-static story-dictionary-panel">
+                    <span>{story.dictionary[0]}</span>
+                    <div><span>{story.dictionary[1]}</span><span aria-hidden="true">→</span><strong>{story.dictionary[2]}</strong></div>
+                  </div>
+                )}
+
+                {name === 'engines' && (
+                  <>
+                    <div class="story-static story-static-engines"><span>Apple</span><span>Nano</span></div>
+                    <details class="story-privacy">
+                      <summary>{copy.privacyTitle}</summary>
+                      <div class="story-privacy-panel">
+                        <p>{story.privacySummary}</p>
+                        <p>{copy.engineNote}</p>
+                        {copy.privacyDetails.map(([question, answer]) => (
+                          <div><h3>{question}</h3><p>{answer}</p></div>
+                        ))}
+                        {verifiedPrivacyUrl && <p><a href={verifiedPrivacyUrl}>{copy.privacyLink}</a></p>}
+                      </div>
+                    </details>
+                  </>
+                )}
+
+                {name === 'download' && (
+                  <div class="story-download-details">
+                    <a class="story-button" href={release.url} download>{copy.download}</a>
+                    <p>{story.compatibility.map((line, i) => <span>{line}{i === 0 && ' '}</span>)}</p>
+                  </div>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+
+      <section class="story-support" aria-labelledby="story-faq">
+        <h2 id="story-faq">{copy.faqLabel}</h2>
+        {copy.faq.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            {(Array.isArray(answer) ? answer : [answer]).map((paragraph) => <p>{paragraph}</p>)}
+          </details>
+        ))}
+        <footer><a href={notice}>{copy.thirdPartyNotices}</a><a href="https://psycoder.dev/blaaa/appcast.xml" aria-label={language === 'ko' ? 'Blaaa 업데이트 피드' : 'Blaaa update feed'}>Appcast</a></footer>
+      </section>
+    </main>
+    <script>
+      import '../scripts/blaaa-story';
+    </script>
+  </body>
+</html>
