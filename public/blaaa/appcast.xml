@@ -7,6 +7,29 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Blaaa for macOS</description>
     <sparkle:bundleIdentifier>local.optiontalk.mac</sparkle:bundleIdentifier>
     <item>
+      <title>Blaaa 1.0.7</title>
+      <sparkle:version>20</sparkle:version>
+      <sparkle:shortVersionString>1.0.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown">## English
+
+- Adds an optional Korean recognition language for Cohere Nano in Voice Models. Multilingual automatic detection remains the default.
+- Keeps the selected Nano language consistent for live preview and final recognition, independently of Apple recognition language.
+- Stops capture before playing stop feedback when canceling dictation.
+
+Korean mode may reduce English accuracy. Recognition quality and latency depend on the audio; this release makes no performance guarantee.
+
+## 한국어
+
+- 음성 모델 설정에 Cohere Nano의 한국어 고정 옵션을 추가합니다. 기본값은 다국어 자동 감지입니다.
+- Nano의 미리보기와 최종 인식에 같은 선택을 적용하며 Apple 인식 언어와 별도로 저장합니다.
+- 받아쓰기 취소 시 캡처를 먼저 종료한 뒤 종료 피드백을 냅니다.
+
+한국어 고정에서는 영어 인식이 덜 정확할 수 있습니다. 인식 품질과 지연은 음성에 따라 달라지며 성능을 보장하지 않습니다.</description>
+      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.7-20/Blaaa-1.0.7-20-macos-arm64.dmg" type="application/octet-stream" length="4906639" sparkle:edSignature="9eiXPth5AhVoSvsdoifS/Fk4f+QB2mMux/9Z5vA+CVyOuZKNcAcYoTOIYKB+rLouVDL/ZMuEdz8wUVMSXaUMAw=="></enclosure>
+    </item>
+  <item>
       <title>Blaaa 1.0.6</title>
       <sparkle:version>19</sparkle:version>
       <sparkle:shortVersionString>1.0.6</sparkle:shortVersionString>
@@ -31,6 +54,6 @@ If insertion is unconfirmed, check the field for delayed text before pasting onc
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 8gmIRFHui2oQwqTGH2s7xrX7VREQ0c74J7nxeTfh4WYU++Sb4HLiaas2Y7akTkzKA77mMBzmDhwsO+ci0S/zBg==
-length: 2498
+edSignature: zzeyxfpHEwmS524ilqxAY0lRqD7CW1mY/SfLbJq3pfYQ4R98x9bLECUaJAaSTNLl/pm9LeOVH0MA/YiTNxlIBQ==
+length: 4158
 -->
