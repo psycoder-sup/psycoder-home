@@ -7,16 +7,16 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Blaaa for macOS</description>
     <sparkle:bundleIdentifier>local.optiontalk.mac</sparkle:bundleIdentifier>
     <item>
-      <title>Blaaa 1.0.3</title>
-      <sparkle:version>16</sparkle:version>
-      <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
+      <title>Blaaa 1.0.4</title>
+      <sparkle:version>17</sparkle:version>
+      <sparkle:shortVersionString>1.0.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <description sparkle:format="markdown">Blaaa 1.0.3 improves memory use when switching between Apple speech recognition and Cohere Nano. Apple models are no longer preloaded while Nano is selected, and unused model resources are released after active recognition finishes. Apple fallback remains available while Nano is loading or unavailable.</description>
-      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.3-16/Blaaa-1.0.3-16-macos-arm64.dmg" type="application/octet-stream" length="4592461" sparkle:edSignature="leyKqv2VUGq3w041sY091klWxnRG8miROEisWb5SQ+sHcOIzDqF/96WfrfbKXiFBXLw1Ee74+HK9bqaRWJ+kCA=="></enclosure>
+      <description sparkle:format="markdown">A held push-to-talk re-press now resumes exactly once after the previous session finishes or a speech model becomes ready. Releasing or canceling prevents delayed recording. Native preview tests now measure ink against the actual surface contrast and identify failed transition stages.</description>
+      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.4-17/Blaaa-1.0.4-17-macos-arm64.dmg" type="application/octet-stream" length="4592343" sparkle:edSignature="aCFz5CVjYipJuNBiz0CVInX8/uRuE1xIl5FWxJ8oHxCVJx2Ffp3Z6czEa+52BgeYN78VgIxxwwss9MpoDTGHDA=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: gfirHVuLidsxNogwq67yBcVu6g+8xlNQDU5psikaL/HI2hEMHFgKrmURsPKfIoAX4Lt5RaJsLrFhfDrrCXXCCg==
-length: 1555
+edSignature: O2DVAyGovIHNB40tBJVWkgZThDTAgf9pwp+GuSlDU0dd/EulIfdSeaQKBciEwl8Hrcb4NF4/+I64BgEnV60sCw==
+length: 1537
 -->
