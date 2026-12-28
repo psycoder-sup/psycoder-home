@@ -315,6 +315,7 @@ summary { cursor: pointer; padding: .65rem 0; min-height: 44px; }
   }
   [data-renderer='webgl'] .story-intro .story-frame { padding-top: max(calc(var(--story-nav) + 1.8rem), 15svh); }
   [data-renderer='webgl'] .story-copy { opacity: var(--copy-opacity, 1); }
+  [data-renderer='webgl'] :is(.story-release,.story-examples) .story-copy { opacity: var(--copy-opacity, 0); }
   [data-renderer='webgl'] .story-frame :is(a,button,summary,.story-privacy-panel) { pointer-events: auto; }
   [data-renderer='webgl'] .story-static { display: none; }
   [data-renderer='webgl'] .story-example-list {

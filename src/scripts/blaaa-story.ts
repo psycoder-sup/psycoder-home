@@ -238,8 +238,11 @@ function render(now: number) {
   world.draw(frame);
 
   for (let i = 0; i < chapters.length - 1; i++) {
-    const local = chapterProgress(chapters[i]);
-    property(copies[i], '--copy-opacity', 1 - fade(local,.65,1));
+    const chapter = chapters[i];
+    const local = chapterProgress(chapter);
+    // Let these headings reach the sticky position before crossing into view.
+    const entry = chapter.id === 'release' || chapter.id === 'examples' ? fade(local, 0, .08) : 1;
+    property(copies[i], '--copy-opacity', entry * (1 - fade(local,.65,1)));
   }
 
   property(editor,'--presence',(p >= releaseAt ? 1 : 0)*(1-fade(p,4.82,4.97)));
