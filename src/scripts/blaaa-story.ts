@@ -1,3 +1,4 @@
+import { createIndicatorMotion, indicator } from './blaaa-indicator';
 import { createWorld, type Vec3, type WorldFrame } from './blaaa-world';
 
 const story = document.querySelector<HTMLBodyElement>('[data-blaaa-story]')!;
@@ -85,71 +86,7 @@ function shotAt(p: number) {
   };
 }
 
-type Drop = { lane: number; time: number; radius: number; top: number };
-const weights = [.52, .73, .9, 1, .9, .73, .52];
-const riseTime = .392;
-const absorbTime = .248;
-const meterStep = 1 / 60;
-const loopSeconds = .5 + envelope.length * .68;
-const sampleCount = Math.ceil(loopSeconds / meterStep);
-const voiceSamples = new Float32Array(sampleCount * 7);
-const spawned: Drop[] = [];
-const credit = Array.from({ length: 7 }, (_, lane) => (lane * .37) % 1);
-const lastDrop = Array<number>(7).fill(-1);
-
-// Measure each lane against its own band, with the product's center-weighted meter and droplet timing.
-for (let frame = 0; frame < sampleCount; frame++) {
-  const time = frame * meterStep;
-  const beat = (time - .24) / .68;
-  const word = Math.floor(beat);
-  const bands = envelope[word] ?? [];
-  const syllable = (beat - word) * bands.length;
-  const age = syllable % 1;
-  const strength = (bands[Math.floor(syllable)] ?? 0) * fade(age, 0, .12) * (1 - fade(age, .59, 1));
-  for (let lane = 0; lane < 7; lane++) {
-    const index = frame * 7 + lane;
-    const activity = weights[lane] * strength * (.7 + .3 * Math.sin(lane * 1.95 + word * 2.1));
-    const last = voiceSamples[index - 7] ?? 0;
-    const value = mix(last, activity, activity > last ? .48 : .19);
-    voiceSamples[index] = value;
-    credit[lane] += meterStep * (14 * value ** 1.32);
-    if (value < .085 || credit[lane] < 1 || time - lastDrop[lane] < .15) continue;
-    credit[lane] %= 1;
-    lastDrop[lane] = time;
-    const radius = .030 + .036 * value;
-    spawned.push({ lane, time, radius, top: .30 * value + .054 + radius });
-  }
-}
-const voice = new Float32Array(7);
-const drops = new Float32Array(24 * 4);
-
-function voiceAt(seconds: number, movement: number, droplets: boolean, absorption: number) {
-  const elapsed = seconds % loopSeconds;
-  const sample = Math.min(sampleCount - 1, Math.floor(elapsed / meterStep));
-  for (let lane = 0; lane < 7; lane++) {
-    voice[lane] = voiceSamples[sample * 7 + lane] * movement;
-  }
-  let count = 0;
-  let ripple = 0;
-  let rippleX = 0;
-  if (droplets) {
-    for (const drop of spawned) {
-      const age = (elapsed - drop.time + loopSeconds) % loopSeconds;
-      if (age > riseTime + absorbTime || count === 24) continue;
-      const fadeOut = fade(age, riseTime, riseTime + absorbTime);
-      const wet = fadeOut * absorption;
-      const radius = drop.radius * (1 - fadeOut * (1 - absorption));
-      const x = (drop.lane - 3) * .345;
-      const direction = x < 0 ? -1 : 1;
-      const y = mix(drop.top, 1.265 - drop.radius, clamp(age / riseTime)) + fadeOut * (1 - absorption) * .52;
-      drops.set([x + direction * .25 * wet, y + drop.radius * wet * .72, wet > 0 ? -radius : radius, wet], count * 4);
-      const impact = fade(age, riseTime - .02, riseTime + .035) * (1 - fade(age, riseTime + .035, riseTime + absorbTime));
-      if (impact > ripple) { ripple = impact * absorption; rippleX = x; }
-      count++;
-    }
-  }
-  return { count, ripple, rippleX };
-}
+const indicatorAt = createIndicatorMotion(envelope);
 
 type Glyph = { char: string; node: Text | HTMLSpanElement; started: number };
 let glyphs: Glyph[] = [];
@@ -191,7 +128,6 @@ function updateTranscript(local: number, now: number) {
     });
     previousText = withCorrection;
   }
-  let animating = false;
   for (const glyph of glyphs) {
     if (glyph.node instanceof Text) continue;
     const t = clamp((now - glyph.started) / 260);
@@ -201,11 +137,9 @@ function updateTranscript(local: number, now: number) {
       glyph.node = stable;
       continue;
     }
-    glyph.node.style.setProperty('--glyph-blur', `${mix(7, 0, smooth(t))}px`);
-    glyph.node.style.setProperty('--glyph-opacity', String(mix(.48, 1, t)));
-    animating = true;
+    glyph.node.style.setProperty('--glyph-blur', `${mix(1.35, 0, smooth(t))}px`);
+    glyph.node.style.setProperty('--glyph-opacity', String(mix(.40, 1, smooth(t))));
   }
-  return animating;
 }
 
 let activeExample = -1;
@@ -236,18 +170,26 @@ function progress() {
   return index + chapterProgress(chapters[index]);
 }
 
-function projectY(frame: WorldFrame, y: number) {
-  const [cx, cy, cz] = frame.camera;
-  const [tx, ty, tz] = frame.target;
-  const scale = Math.hypot(tx-cx, ty-cy, tz-cz);
-  const fx = (tx-cx)/scale, fy = (ty-cy)/scale, fz = (tz-cz)/scale;
-  const horizontal = Math.hypot(fx,fz);
-  const upX = -fx*fy/horizontal, upZ = -fz*fy/horizontal;
-  const dx = -cx, dy = y-cy, dz = .095-cz;
-  const depth = dx*fx + dy*fy + dz*fz;
-  const vertical = dx*upX + dy*horizontal + dz*upZ;
-  const lens = frame.lens * Math.min(1, (canvas.clientWidth / Math.max(1, canvas.clientHeight))*1.06);
-  return clamp(.5 - vertical*lens / Math.max(.2, depth)/2);
+function projectPreview({ camera: [cx, cy, cz], target: [tx, ty, tz], lens }: ReturnType<typeof shotAt>) {
+  const distance = Math.hypot(tx - cx, ty - cy, tz - cz);
+  const fx = (tx - cx) / distance, fy = (ty - cy) / distance, fz = (tz - cz) / distance;
+  const horizontal = Math.hypot(fx, fz);
+  const upX = -fx * fy / horizontal, upZ = -fz * fy / horizontal;
+  const width = canvas.clientWidth, height = Math.max(1, canvas.clientHeight);
+  const dx = -cx, dy = indicator.previewEdge * indicator.point - cy;
+  const dz = indicator.halfThickness * indicator.point - cz;
+  const depth = dx * fx + dy * fy + dz * fz;
+  const vertical = (dx * upX + dy * horizontal + dz * upZ) / depth;
+  const focalLength = lens * Math.min(1, width / height * 1.06) * height / 2;
+  const x = width / 2 + (dx * -fz + dz * fx) / horizontal / depth * focalLength;
+  return {
+    x,
+    y: height / 2 - vertical * focalLength,
+    scale: focalLength / depth * indicator.point,
+    // Keep each contact on the DOM card's horizontal rim while the camera tilts.
+    slope: (vertical * fx - upX) / (horizontal - vertical * fy),
+    space: 2 * Math.min(x, width - x) - 24,
+  };
 }
 
 function property(element: HTMLElement, name: string, number: number, unit = '') {
@@ -263,22 +205,35 @@ function render(now: number) {
   const p = progress();
   const dt = Math.min(.12, (now - (lastFrame || now)) / 1000);
   lastFrame = now;
-  const animated = p > .74 && p < 3.47;
-  if (animated) voiceClock += dt;
+  const releaseAt = 3.49;
+  const recording = p >= 1.02 && p < releaseAt;
+  if (recording) voiceClock += dt;
   else voiceClock = 0;
-  const { count, ripple, rippleX } = voiceAt(voiceClock, fade(p,.74,1.02), p > .86 && p < 3.45, fade(p,1.85,2.05));
-  const reappears = fade(p,6.73,7.22);
+
   const shot = shotAt(p);
+  const showTranscript = recording && p >= 2;
+  if (showTranscript || previousText) updateTranscript(showTranscript ? p - 2 : 0, now);
+  const previewVisible = showTranscript && previousText !== '';
+  property(preview, '--presence', Number(previewVisible));
+  const projection = previewVisible ? projectPreview(shot) : null;
+  if (projection) {
+    // Keep the card and its text within the viewport during the close camera shots.
+    const scale = Math.min(projection.scale, 1.65, projection.space / 280);
+    property(preview, '--preview-x', projection.x, 'px');
+    property(preview, '--preview-y', projection.y, 'px');
+    property(preview, '--preview-scale', scale);
+    property(preview, '--preview-available', projection.space / scale, 'px');
+  }
   const frame: WorldFrame = {
     ...shot,
-    glass: p < 3.49 ? 1 : reappears,
+    ...indicatorAt(voiceClock, recording, p >= 1.05, previewVisible),
+    pill: p < releaseAt ? 1 : fade(p,6.73,7.22),
+    recording,
+    preview: previewVisible,
+    previewSlope: projection?.slope ?? 0,
     key: fade(p,3.01,3.26) * (1-fade(p,3.64,4.01)),
-    press: fade(p,3.23,3.38) * (1-fade(p,3.46,3.54)),
+    press: fade(p,3.23,3.38) * (1-fade(p,releaseAt,3.57)),
     engines: fade(p,5.89,6.14) * (1-fade(p,6.67,7.02)),
-    focus: Math.max(.65, Math.hypot(...shot.camera) - .11),
-    voice,
-    drops,
-    count,
   };
   world.draw(frame);
 
@@ -287,18 +242,8 @@ function render(now: number) {
     property(copies[i], '--copy-opacity', 1 - fade(local,.65,1));
   }
 
-  const previewPresence = fade(p,1.83,2.04) * (p < 3.49 ? 1 : 0);
-  property(preview,'--presence',previewPresence);
-  if (previewPresence > 0) {
-    const height = Math.max(1, canvas.clientHeight);
-    const center = projectY(frame,1.265) - preview.offsetHeight / height / 2;
-    property(preview,'--visual-y',Math.max(.13, Math.min(.64, center))*100,'%');
-    property(preview,'--ripple',ripple);
-    property(preview,'--ripple-x',50 + rippleX*27,'%');
-  }
-  const focusing = previewPresence > 0 && updateTranscript(p - 2, now);
-
-  property(editor,'--presence',(p >= 3.49 ? 1 : 0)*(1-fade(p,4.82,4.97)));
+  property(editor,'--presence',(p >= releaseAt ? 1 : 0)*(1-fade(p,4.82,4.97)));
+  inserted.hidden = p < 3.57;
   property(editor,'--visual-y',mix(55,50,fade(p,3.55,4.15)),'%');
   const example = exampleAt.reduce((current, start, index) => p >= 4+start ? index : current,0);
   showExample(example);
@@ -307,7 +252,7 @@ function render(now: number) {
   property(dictionary,'--presence',settling*(1-fade(p,5.72,5.98)));
   property(dictionary,'--dictionary-offset',(1-settling)*104,'px');
   property(engines,'--presence',frame.engines * fade(p,6.01,6.27));
-  if (animated || focusing) schedule();
+  if (recording) schedule();
 }
 
 function selectExample(direction: number) {

@@ -1,6 +1,7 @@
 ---
 import { blaaaCopy, type BlaaaLanguage } from '../lib/blaaa-copy';
 import { chapterNames, storyCopy, storyLanguages } from '../lib/blaaa-story';
+import { barGrowth, sensitivity } from '../scripts/blaaa-indicator';
 import release from '../data/blaaa-release.json';
 import publicMetadata from '../data/blaaa-public.json';
 import '../styles/blaaa-story.css';
@@ -16,6 +17,10 @@ const home = import.meta.env.BASE_URL;
 const storyPath = `${home}blaaa/`;
 const story = storyCopy[language];
 const firstExample = story.examples[0].lines.join(' ');
+const stillBars = barGrowth.map((growth, lane) => {
+  const level = .64 * sensitivity[lane];
+  return 4 + growth * level * (1.45 - .45 * level);
+});
 const notice = 'https://psycoder.dev/blaaa/notices/1.0.2-15/';
 const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string };
 ---
@@ -83,7 +88,7 @@ const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string }
                   <div class="story-static story-static-voice" aria-hidden="true">
                     {name === 'focus' && <div class="story-static-transcript">{firstExample}</div>}
                     {name !== 'release' && (
-                      <div class="story-pill">{Array.from({ length: 7 }, (_, i) => <i style={`--lane:${4 - Math.abs(i - 3)}`}></i>)}</div>
+                      <div class="story-pill">{stillBars.map((height) => <i style={`--bar-height:${height}`}></i>)}</div>
                     )}
                     {name === 'release' && <><kbd>⌥ Option</kbd><div class="story-static-transcript">{firstExample}<i class="story-caret"></i></div></>}
                   </div>

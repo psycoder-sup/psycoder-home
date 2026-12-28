@@ -1,14 +1,18 @@
+import { indicator } from './blaaa-indicator';
+
 export type Vec3 = readonly [number, number, number];
 
 export type WorldFrame = {
   camera: Vec3;
   target: Vec3;
   lens: number;
-  glass: number;
+  pill: number;
+  recording: boolean;
+  preview: boolean;
+  previewSlope: number;
   key: number;
   press: number;
   engines: number;
-  focus: number;
   voice: Float32Array;
   drops: Float32Array;
   count: number;
@@ -25,22 +29,28 @@ precision highp float;
 out vec4 color;
 uniform vec2 uSize;
 uniform vec3 uEye, uAim;
-uniform float uLens, uGlass, uKey, uPress, uEngines, uFocus;
+uniform float uLens, uPill, uRecording, uPreview, uPreviewSlope, uKey, uPress, uEngines;
 uniform float uBars[7];
-uniform vec4 uDrops[24];
+uniform vec4 uDrops[${indicator.maxDrops}];
 uniform int uCount;
 
 const vec3 ice = vec3(0.59, 0.77, 1.0);
 const vec3 blush = vec3(1.0, 0.59, 0.51);
-const vec3 glassSize = vec3(1.74, 0.64, 0.335);
-const float laneWidth = 0.345;
+const float point = ${indicator.point};
+const float pillFace = ${indicator.halfThickness}.0 * point;
+const float endCenter = ${indicator.endCenter}.0;
+const float endRadius = ${indicator.endRadius}.0;
+const float dotRadius = ${indicator.dotRadius}.0;
+const float laneStep = ${indicator.laneStep}.0;
+const float outline = ${indicator.outline};
+const float previewEdge = ${indicator.previewEdge}.0;
+const float rim = ${indicator.rim};
 const float epsilon = 0.0016;
 
 float roundBox(vec3 p, vec3 b, float r) {
   vec3 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
 }
-float glassField(vec3 p) { return roundBox(p, glassSize, 0.31); }
 float softBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
@@ -57,23 +67,6 @@ vec2 bounds(vec3 eye, vec3 ray, vec3 center, vec3 size) {
   vec3 lo = min(a, b), hi = max(a, b);
   return vec2(max(lo.x, max(lo.y,lo.z)), min(hi.x,min(hi.y,hi.z)));
 }
-vec3 glassNormal(vec3 p) {
-  vec2 e = vec2(epsilon, 0.0);
-  return normalize(vec3(glassField(p+e.xyy)-glassField(p-e.xyy),
-                        glassField(p+e.yxy)-glassField(p-e.yxy),
-                        glassField(p+e.yyx)-glassField(p-e.yyx)));
-}
-float traceGlass(vec3 eye, vec3 ray, vec2 range, float side) {
-  float t = max(range.x, 0.0);
-  for (int i = 0; i < 38; i++) {
-    float d = side * glassField(eye + ray*t);
-    if (d < epsilon) return t;
-    t += d;
-    if (t > range.y) break;
-  }
-  return -1.0;
-}
-
 vec3 environment(vec3 d) {
   float softbox = exp(-pow((d.y + 0.42) * 6.0, 2.0)) * smoothstep(-0.78, 0.37, d.x);
   float strip = exp(-pow((d.x + 0.55 - 0.28*d.y) * 17.0, 2.0)) * smoothstep(-0.35, 0.69, d.y);
@@ -86,61 +79,45 @@ vec3 background(vec2 p) {
   return vec3(0.031, 0.035, 0.043) + pool * vec3(0.061, 0.071, 0.096) + low*vec3(0.009, 0.013, 0.020);
 }
 
-vec3 indicator(vec3 eye, vec3 ray, vec3 bg, float clarity) {
-  if (abs(ray.z) < 0.0001) return bg;
-  float t = (0.034 - eye.z) / ray.z;
-  if (t < 0.0) return bg;
-  vec2 p = (eye + ray*t).xy;
-  float lane = clamp(floor(p.x / laneWidth + 3.5), 0.0, 6.0);
-  float energy = uBars[int(lane)];
-  vec2 q = p - vec2((lane-3.0)*laneWidth, 0.0);
-  float extent = 0.30 * energy;
-  float distance = length(vec2(q.x, max(0.0, abs(q.y) - extent))) - 0.054;
-  float width = max(0.0022, t * 0.53 / uSize.y) + (1.0-clarity)*0.012;
-  float glyph = 1.0 - smoothstep(-width, width, distance);
-  float halo = exp(-max(distance, 0.0) * mix(21.0, 12.0, 1.0-clarity));
-  return mix(bg, vec3(1.025, 1.015, 0.995), glyph) + ice*halo*(0.083 + energy*0.054);
+float capsule(vec2 p) {
+  return length(vec2(max(0.0, abs(p.x) - endCenter), p.y)) - endRadius;
 }
 
-vec3 renderGlass(vec3 eye, vec3 ray, vec3 bg) {
-  vec2 span = bounds(eye, ray, vec3(0), glassSize);
-  if (span.y < max(0.0, span.x)) return bg;
-  bool inside = glassField(eye) < -epsilon;
-  float hit = traceGlass(eye, ray, span, inside ? -1.0 : 1.0);
-  if (hit < 0.0) return bg;
-  vec3 p = eye + ray*hit;
-  vec3 n = glassNormal(p);
-  if (inside) n = -n;
-  float angle = max(0.0, dot(-ray, n));
-  float fresnel = 0.038 + 0.91*pow(1.0-angle, 4.0);
-  vec3 reflection = environment(reflect(ray, n));
-  vec3 sent = refract(ray, n, inside ? 1.47 : 0.68027);
-  if (dot(sent, sent) < 0.1) sent = reflect(ray,n);
-  vec3 transmission = bg;
-  float clarity = exp(-abs(hit-uFocus)*0.105);
-  if (!inside) {
-    vec3 start = p + sent*0.006;
-    vec2 endSpan = bounds(start, sent, vec3(0), glassSize);
-    float end = traceGlass(start, sent, endSpan, -1.0);
-    vec3 backNormal = glassNormal(start + sent*max(end, 0.0));
-    vec3 exitRay = refract(sent, -backNormal, 1.47);
-    if (dot(exitRay, exitRay) < 0.1) exitRay = reflect(sent,backNormal);
-    float depth = max(0.0, end);
-    vec3 shade = environment(exitRay) * vec3(0.28, 0.33, 0.40);
-    float bevel = smoothstep(0.04, 0.9, length(n.xy));
-    transmission = mix(bg, vec3(0.029, 0.037, 0.052) + shade, 0.66);
-    transmission *= exp(-depth * vec3(0.16, 0.08, 0.04));
-    transmission = indicator(start, sent, transmission, clarity);
-    float caustic = pow(max(0.0, dot(backNormal, normalize(vec3(-0.36, -0.65, -0.67)))),8.0);
-    transmission += (0.042 + 0.091*caustic) * ice * bevel;
-    reflection += blush * 0.29 * bevel * smoothstep(-0.12, 0.42, -p.y);
-  } else {
-    transmission = indicator(eye, ray, transmission, clarity);
+float coverage(float distance) {
+  float width = max(0.08, fwidth(distance) * 0.5);
+  return 1.0 - smoothstep(-width, width, distance);
+}
+
+vec3 renderPill(vec2 front, vec2 back, vec3 bg, out float body) {
+  float face = capsule(front);
+  // The ray travels from front to back through the extrusion. Its closest point to
+  // the capsule spine is at a cap center, a slab face, or a crossing of y = 0.
+  float silhouette = min(face, capsule(back));
+  vec2 path = back - front;
+  for (int end = -1; end <= 1; end += 2) {
+    vec2 center = vec2(float(end) * endCenter, 0.0);
+    float t = clamp(dot(center - front, path) / max(dot(path, path), 0.000001), 0.0, 1.0);
+    silhouette = min(silhouette, length(front + t * path - center) - endRadius);
   }
-  float edge = mix(0.025,0.18,1.0-angle) * smoothstep(0.15,0.94,length(n.xy));
-  vec3 glass = mix(transmission, reflection, fresnel*0.85) + ice*edge;
-  glass += exp(-pow((p.y-0.49)*17.0,2.0))*smoothstep(-0.2,0.78,n.y)*ice*0.11;
-  return mix(bg, glass, uGlass);
+  float crossing = clamp(-front.y / (path.y + 0.000001), 0.0, 1.0);
+  silhouette = min(silhouette, capsule(front + crossing * path));
+  body = coverage(silhouette);
+
+  float frontMask = coverage(face);
+  vec3 surface = vec3(33.0 / 255.0);
+  if (uRecording > 0.5) {
+    float ring = max(0.0, frontMask - coverage(face + outline));
+    surface = mix(surface, vec3(1.0, 100.0 / 255.0, 110.0 / 255.0), ring);
+  }
+  float lane = clamp(floor(front.x / laneStep + 3.5), 0.0, 6.0);
+  vec2 q = front - vec2((lane - 3.0) * laneStep, 0.0);
+  float distance = length(vec2(q.x, max(0.0, abs(q.y) - uBars[int(lane)]))) - dotRadius;
+  // Adjacent lanes can have different heights, so their cell boundary is outside the glyph.
+  float dotWidth = max(0.08, max(length(dFdx(front)), length(dFdy(front))) * 0.5);
+  float glyph = 1.0 - smoothstep(-dotWidth, dotWidth, distance);
+  surface = mix(surface, vec3(1.0), glyph * 0.92);
+  vec3 side = vec3(28.0 / 255.0);
+  return mix(bg, mix(side, surface, frontMask), body * uPill);
 }
 
 vec3 assemblyOrigin() {
@@ -203,28 +180,44 @@ vec3 renderAssembly(vec3 eye, vec3 ray, vec3 bg, float opacity) {
   return mix(bg,result,opacity);
 }
 
-vec3 renderDrops(vec3 eye, vec3 ray, vec3 bg) {
-  float seen = 0.0, light = 0.0;
-  for (int i=0;i<24;i++) {
-    if (i>=uCount) break;
-    vec4 drop = uDrops[i];
-    float radius = abs(drop.z);
-    float wet = max(0.0, drop.w);
-    vec3 center = vec3(drop.xy,0.095);
-    vec3 shape = vec3(1.0+wet*1.4,1.0-wet*0.76,1.0);
-    vec3 q = (eye-center)/shape;
-    vec3 d = ray/shape;
-    float depth = -dot(q,d)/dot(d,d);
-    if (depth <= 0.0) continue;
-    float distance = length(q+d*depth);
-    float blur = 0.005 + abs(depth-uFocus)*0.0018;
-    float rim = 1.0-smoothstep(radius-blur,radius+blur,distance);
-    float halo = exp(-max(distance-radius,0.0)*39.0);
-    float presence = (drop.z < 0.0 ? (1.0-wet) : 1.0) * uGlass;
-    light += halo*presence*0.062;
-    seen = max(seen,rim*presence*0.93);
+vec3 renderDrops(vec2 p, vec3 bg) {
+  const float rise = ${indicator.rise};
+  const float absorb = ${indicator.absorb};
+  float aa = max(0.08, max(length(dFdx(p)), length(dFdy(p))) * 0.5);
+  if (abs(p.x) > 30.0 + aa || p.y < dotRadius - aa || p.y > previewEdge + 15.0 + aa) return bg;
+  float ink = 0.0;
+  for (int i = 0; i < ${indicator.maxDrops}; i++) {
+    if (i >= uCount) break;
+    vec4 drop = uDrops[i]; // lane x, bar tip y, starting radius, age
+    float x = p.x - drop.x;
+    float edge = previewEdge + uPreviewSlope * drop.x;
+    float progress = clamp((drop.w - rise) / absorb, 0.0, 1.0);
+    float absorbed = smoothstep(0.0, 1.0, progress);
+    if (drop.w < rise || uPreview < 0.5) {
+      float y = mix(drop.y + drop.z, edge - rim * 0.5 - drop.z, min(1.0, drop.w / rise));
+      y += absorbed * 10.0;
+      float bead = length(vec2(x, p.y - y)) - drop.z;
+      float trail = length(vec2(x, p.y - clamp(p.y, drop.y, y))) - drop.z * 0.31;
+      float alpha = max(0.92 * (1.0 - smoothstep(-aa, aa, bead)), 0.20 * (1.0 - smoothstep(-aa, aa, trail)));
+      if (uPreview > 0.5) alpha *= 1.0 - smoothstep(-aa, aa, p.y - edge + rim * 0.5);
+      ink = max(ink, alpha * (1.0 - absorbed));
+    } else {
+      float wet = smoothstep(0.0, ${indicator.wetting}, drop.w - rise);
+      float radius = drop.z * (1.0 - absorbed);
+      float depth = edge - rim * 0.5 - p.y;
+      float center = radius * (1.0 - 0.12 * absorbed);
+      float belly = length(vec2(x, depth - center));
+      float angle = 0.88 * wet + 0.11 * absorbed;
+      float shoulder = min(3.75, radius * (sin(angle) + 1.42 * wet));
+      float joint = center - radius * cos(angle);
+      float neckWidth = mix(shoulder, radius * sin(angle), smoothstep(0.0, max(0.001, joint), depth));
+      float neck = max(abs(x) - neckWidth, max(-depth - rim, depth - joint));
+      float shape = max(-depth - rim, min(neck, belly - radius));
+      float highlight = 1.0 - smoothstep(0.91 * radius, max(0.001, radius * (1.055 + 1.05 * wet)), belly);
+      ink = max(ink, (0.28 + 0.61 * highlight) * (1.0 - smoothstep(-aa, aa, shape)));
+    }
   }
-  return mix(bg,vec3(1.0),seen)+ice*light;
+  return mix(bg, vec3(1.0), ink);
 }
 
 void main() {
@@ -235,12 +228,23 @@ void main() {
   vec3 ray = normalize(front*uLens + (right*p.x + up*p.y));
   vec3 bg = background(p);
   vec3 rgb = bg;
-  if (uGlass > 0.001) rgb = renderGlass(uEye,ray,rgb);
-  if (uCount > 0) rgb = renderDrops(uEye,ray,rgb);
+  float body = 0.0;
+  if (uPill > 0.001) {
+    float dz = min(-0.00001, ray.z);
+    vec2 face = (uEye.xy + ray.xy * ((pillFace - uEye.z) / dz)) / point;
+    vec2 back = (uEye.xy + ray.xy * ((-pillFace - uEye.z) / dz)) / point;
+    vec3 pill = renderPill(face, back, rgb, body);
+    if (ray.z < 0.0) {
+      rgb = pill;
+      if (uCount > 0) rgb = renderDrops(face, rgb);
+    } else {
+      body = 0.0;
+    }
+  }
   if (uKey > 0.001 || uEngines > 0.001) rgb = renderAssembly(uEye,ray,rgb,max(uKey,uEngines));
   float apron = smoothstep(0.0,0.39,2.0*min(gl_FragCoord.y,uSize.y-gl_FragCoord.y)/uSize.y);
   float grain = fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5;
-  color = vec4(clamp(rgb+grain*0.009,0.0,1.0),apron);
+  color = vec4(clamp(rgb+grain*0.009*(1.0-body*uPill),0.0,1.0),apron);
 }
 `;
 
@@ -286,9 +290,9 @@ export function createWorld(canvas: HTMLCanvasElement) {
   }
 
   gl.useProgram(program);
-  const uniforms = (['Size', 'Eye', 'Aim', 'Lens', 'Glass', 'Key', 'Press', 'Engines', 'Focus', 'Bars[0]', 'Drops[0]', 'Count'] as const)
+  const uniforms = (['Size', 'Eye', 'Aim', 'Lens', 'Pill', 'Recording', 'Preview', 'PreviewSlope', 'Key', 'Press', 'Engines', 'Bars[0]', 'Drops[0]', 'Count'] as const)
     .map((name) => gl.getUniformLocation(program, `u${name}`));
-  const [size, eye, aim, lens, glass, key, press, engines, focus, bars, drops, count] = uniforms;
+  const [size, eye, aim, lens, pill, recording, preview, previewSlope, key, press, engines, bars, drops, count] = uniforms;
   const debug = gl.getExtension('WEBGL_debug_renderer_info');
   const backend = String(debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
   const software = /swiftshader|llvmpipe|software/i.test(backend);
@@ -299,8 +303,10 @@ export function createWorld(canvas: HTMLCanvasElement) {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       const narrow = width < 640;
-      const ratio = Math.min(window.devicePixelRatio, narrow ? 1 : 1.25,
-        (software ? 880 : narrow ? 620 : 1536)/Math.max(1,width));
+      const pixelBudget = software ? 540_000 : narrow ? 650_000 : 1_500_000;
+      const ratio = Math.min(window.devicePixelRatio, narrow ? 1.5 : 1.25,
+        (software ? 880 : 1536) / Math.max(1, width),
+        Math.sqrt(pixelBudget / Math.max(1, width * height)));
       const w = Math.max(1, Math.round(width * ratio));
       const h = Math.max(1, Math.round(height * ratio));
       if (canvas.width !== w || canvas.height !== h) {
@@ -312,11 +318,13 @@ export function createWorld(canvas: HTMLCanvasElement) {
       gl.uniform3f(eye,...frame.camera);
       gl.uniform3f(aim,...frame.target);
       gl.uniform1f(lens,frame.lens*Math.min(1.0,(w/h)*1.06));
-      gl.uniform1f(glass,frame.glass);
+      gl.uniform1f(pill,frame.pill);
+      gl.uniform1f(recording,Number(frame.recording));
+      gl.uniform1f(preview,Number(frame.preview));
+      gl.uniform1f(previewSlope,frame.previewSlope);
       gl.uniform1f(key,frame.key);
       gl.uniform1f(press,frame.press);
       gl.uniform1f(engines,frame.engines);
-      gl.uniform1f(focus,frame.focus);
       gl.uniform1fv(bars,frame.voice);
       gl.uniform4fv(drops,frame.drops);
       gl.uniform1i(count,frame.count);
