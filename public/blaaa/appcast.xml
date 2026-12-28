@@ -1,13 +1,22 @@
-<?xml version="1.0" encoding="UTF-8" standalone="yes"?><!-- sparkle-sign-warning:
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><!-- sparkle-sign-warning:
 IMPORTANT: This file was signed by Sparkle. Any modifications to this file requires re-signing this file with generate_appcast or sign_update! The signed signature will be embedded at the end of this file.
 --><rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
   <channel>
-    <title>Blaaa for Mac</title>
+    <title>Blaaa</title>
     <link>https://psycoder.dev/blaaa/</link>
-    <description>Blaaa release feed</description>
+    <description>Blaaa for macOS</description>
     <sparkle:bundleIdentifier>local.optiontalk.mac</sparkle:bundleIdentifier>
+    <item>
+      <title>Blaaa 1.0.3</title>
+      <sparkle:version>16</sparkle:version>
+      <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
+      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+      <description sparkle:format="markdown">Blaaa 1.0.3 improves memory use when switching between Apple speech recognition and Cohere Nano. Apple models are no longer preloaded while Nano is selected, and unused model resources are released after active recognition finishes. Apple fallback remains available while Nano is loading or unavailable.</description>
+      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.3-16/Blaaa-1.0.3-16-macos-arm64.dmg" type="application/octet-stream" length="4592461" sparkle:edSignature="leyKqv2VUGq3w041sY091klWxnRG8miROEisWb5SQ+sHcOIzDqF/96WfrfbKXiFBXLw1Ee74+HK9bqaRWJ+kCA=="></enclosure>
+    </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: WYUc92A3TrueDIOcH3y4bA0xk9qjeIky9K4Jh3G56pp/DmHvg/j/7b7tnQ3L4rJRvIVzELpKveyS7NNcb6t3Ag==
-length: 616
+edSignature: gfirHVuLidsxNogwq67yBcVu6g+8xlNQDU5psikaL/HI2hEMHFgKrmURsPKfIoAX4Lt5RaJsLrFhfDrrCXXCCg==
+length: 1555
 -->

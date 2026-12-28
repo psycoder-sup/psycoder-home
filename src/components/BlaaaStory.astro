@@ -21,7 +21,7 @@ const stillBars = barGrowth.map((growth, lane) => {
   const level = .64 * sensitivity[lane];
   return 4 + growth * level * (1.45 - .45 * level);
 });
-const notice = 'https://psycoder.dev/blaaa/notices/1.0.2-15/';
+const notice = 'https://psycoder.dev/blaaa/notices/1.0.3-16/';
 const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string };
 ---
 
@@ -139,6 +139,7 @@ const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string }
                 {name === 'download' && (
                   <div class="story-download-details">
                     <a class="story-button" href={release.url} download>{copy.download}</a>
+                    <p>Blaaa {release.version} ({release.build})</p>
                     <p>{story.compatibility.map((line, i) => <span>{line}{i === 0 && ' '}</span>)}</p>
                   </div>
                 )}
