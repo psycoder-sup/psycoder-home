@@ -7,24 +7,30 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Blaaa for macOS</description>
     <sparkle:bundleIdentifier>local.optiontalk.mac</sparkle:bundleIdentifier>
     <item>
-      <title>Blaaa 1.0.5</title>
-      <sparkle:version>18</sparkle:version>
-      <sparkle:shortVersionString>1.0.5</sparkle:shortVersionString>
+      <title>Blaaa 1.0.6</title>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>1.0.6</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <description sparkle:format="markdown">## 새로운 Mac 설정 안내
+      <description sparkle:format="markdown">## English
 
-- 첫 실행 안내에서 권한과 Apple 온디바이스 음성 모델을 설정하고, 다른 앱에 입력하기 전에 받아쓰기를 연습할 수 있어요.
-- 설정의 권한 페이지에서 안내를 다시 볼 수 있어요.
+- Keeps the final corrected text ready for manual paste after failed or unconfirmed insertion when clipboard ownership, session and protection checks permit it.
+- Protects newer clipboard copies and provides truthful Copy Text and clipboard restoration feedback.
+- Adds local content-free request diagnostics for insertion and clipboard recovery.
 
-## New Mac setup walkthrough
+If insertion is unconfirmed, check the field for delayed text before pasting once to avoid duplicates. This update improves recovery; the initial insertion issue in individual editors is still under investigation.
 
-- Set up permissions and Apple’s on-device speech model, then try dictation before using it in other apps.
-- Replay the walkthrough from Permissions in Settings.</description>
-      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.5-18/Blaaa-1.0.5-18-macos-arm64.dmg" type="application/octet-stream" length="4877213" sparkle:edSignature="ztP3QfbHaTjNg9sh7IHuy8WSDJWdhY97Bh1SQixDRcdWDu2NRR3eNbnX0i67yNzE/LGNj8svNSd8DwhN/L/GCQ=="></enclosure>
+## 한국어
+
+- 클립보드 소유권·세션·보호 상태를 확인한 뒤 입력 실패 또는 반영 확인 불가 시 최종 교정문을 수동 붙여넣기용으로 준비합니다.
+- 새로 복사한 내용을 보호하고 텍스트 복사 및 클립보드 복원 결과를 정확히 안내합니다.
+- 개인 문장·클립보드 내용 없이 입력과 복구 과정을 연결하는 로컬 진단을 추가했습니다.
+
+입력 반영을 확인하지 못한 경우 늦게 입력됐는지 먼저 확인한 뒤 한 번만 붙여넣으세요. 이번 변경은 복구를 개선하며, 개별 편집기의 최초 입력 누락 원인은 계속 조사 중입니다.</description>
+      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.6-19/Blaaa-1.0.6-19-macos-arm64.dmg" type="application/octet-stream" length="4892016" sparkle:edSignature="6fnJuEXb2UjB0tOxUCTO8acDw9Op3/58Aoi23ZfRhR1VA45eTuLx6doBUKaxrcHgT2REeGs2xMQIoRQJToS4BQ=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: 80p2SXMDILzU3lz4n/pwzXmH0hA/njTEFEY6CJVl+lGc6Bv4HQ3/3Kf5Bb1joii/efumsv/jPsIWT2x1Tgb0BQ==
-length: 1713
+edSignature: 8gmIRFHui2oQwqTGH2s7xrX7VREQ0c74J7nxeTfh4WYU++Sb4HLiaas2Y7akTkzKA77mMBzmDhwsO+ci0S/zBg==
+length: 2498
 -->
