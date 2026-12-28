@@ -7,16 +7,24 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <description>Blaaa for macOS</description>
     <sparkle:bundleIdentifier>local.optiontalk.mac</sparkle:bundleIdentifier>
     <item>
-      <title>Blaaa 1.0.4</title>
-      <sparkle:version>17</sparkle:version>
-      <sparkle:shortVersionString>1.0.4</sparkle:shortVersionString>
+      <title>Blaaa 1.0.5</title>
+      <sparkle:version>18</sparkle:version>
+      <sparkle:shortVersionString>1.0.5</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>27.0</sparkle:minimumSystemVersion>
       <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-      <description sparkle:format="markdown">A held push-to-talk re-press now resumes exactly once after the previous session finishes or a speech model becomes ready. Releasing or canceling prevents delayed recording. Native preview tests now measure ink against the actual surface contrast and identify failed transition stages.</description>
-      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.4-17/Blaaa-1.0.4-17-macos-arm64.dmg" type="application/octet-stream" length="4592343" sparkle:edSignature="aCFz5CVjYipJuNBiz0CVInX8/uRuE1xIl5FWxJ8oHxCVJx2Ffp3Z6czEa+52BgeYN78VgIxxwwss9MpoDTGHDA=="></enclosure>
+      <description sparkle:format="markdown">## 새로운 Mac 설정 안내
+
+- 첫 실행 안내에서 권한과 Apple 온디바이스 음성 모델을 설정하고, 다른 앱에 입력하기 전에 받아쓰기를 연습할 수 있어요.
+- 설정의 권한 페이지에서 안내를 다시 볼 수 있어요.
+
+## New Mac setup walkthrough
+
+- Set up permissions and Apple’s on-device speech model, then try dictation before using it in other apps.
+- Replay the walkthrough from Permissions in Settings.</description>
+      <enclosure url="https://psycoder.dev/blaaa/downloads/1.0.5-18/Blaaa-1.0.5-18-macos-arm64.dmg" type="application/octet-stream" length="4877213" sparkle:edSignature="ztP3QfbHaTjNg9sh7IHuy8WSDJWdhY97Bh1SQixDRcdWDu2NRR3eNbnX0i67yNzE/LGNj8svNSd8DwhN/L/GCQ=="></enclosure>
     </item>
   </channel>
 </rss><!-- sparkle-signatures:
-edSignature: O2DVAyGovIHNB40tBJVWkgZThDTAgf9pwp+GuSlDU0dd/EulIfdSeaQKBciEwl8Hrcb4NF4/+I64BgEnV60sCw==
-length: 1537
+edSignature: 80p2SXMDILzU3lz4n/pwzXmH0hA/njTEFEY6CJVl+lGc6Bv4HQ3/3Kf5Bb1joii/efumsv/jPsIWT2x1Tgb0BQ==
+length: 1713
 -->
