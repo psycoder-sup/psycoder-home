@@ -1,0 +1,27 @@
+{
+  "source_sha": "91cc98c5c9cf990844e23052cc1fdef73e026216",
+  "version": "1.0.9",
+  "build": "22",
+  "previous_builds_preserved": [
+    "20",
+    "19"
+  ],
+  "files": {
+    "Blaaa-1.0.9-22-macos-arm64.dmg": {
+      "sha256": "c96f7a1dff0a6af2d8346061cff2e627532d66e0754a6a2d0064b2afe794b662",
+      "bytes": 4926052
+    },
+    "ThirdPartyNotices.txt": {
+      "sha256": "2e85da8b17f4deaca65db1fdd5b95c4ba4e0ef6b7f5671d440f6ddd14fb47135",
+      "bytes": 34078
+    },
+    "appcast.xml": {
+      "sha256": "843d9b28812b7b3dc5237d819ad13324699aabedf0fae94acddc25a77745cc3f",
+      "bytes": 5551
+    }
+  },
+  "sparkle_public_key": "Qkdb7g34mzlfXDarrci9oj0D9BwhIvvB1K/4etBEO4A=",
+  "enclosure_signature": "LUAuA5K4Zk35hLPS3M0rg0Thru2pvXZTjHx7H9ChyN57DMyncJDpu0j1UFHNDhRVeyqqiPtX4AxbqwIn8JOdAw==",
+  "notary_app_submission": "0dd964c0-5372-492d-a538-441965207fb8",
+  "notary_final_dmg_submission": "70b96a1d-556e-44ad-a4b9-3690d8a70c4f"
+}
