@@ -122,6 +122,12 @@ const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string }
                 {name === 'engines' && (
                   <>
                     <div class="story-static story-static-engines"><span>Apple</span><span>Nano</span></div>
+                  </>
+                )}
+
+                {name === 'download' && (
+                  <div class="story-download-details">
+                    <a class="story-button" href={release.url} download>{copy.download}</a>
                     <details class="story-privacy">
                       <summary>{copy.privacyTitle}</summary>
                       <div class="story-privacy-panel">
@@ -133,12 +139,6 @@ const { verifiedPrivacyUrl } = publicMetadata as { verifiedPrivacyUrl?: string }
                         {verifiedPrivacyUrl && <p><a href={verifiedPrivacyUrl}>{copy.privacyLink}</a></p>}
                       </div>
                     </details>
-                  </>
-                )}
-
-                {name === 'download' && (
-                  <div class="story-download-details">
-                    <a class="story-button" href={release.url} download>{copy.download}</a>
                     <p>Blaaa {release.version} ({release.build})</p>
                     <p>{story.compatibility.map((line, i) => <span>{line}{i === 0 && ' '}</span>)}</p>
                   </div>
